@@ -3,7 +3,9 @@ import type {
   AcademicSession,
   ClassSection,
   ID,
+  School,
   SchoolClass,
+  Settings,
   Subject,
   Teacher,
   TeacherAssignment,
@@ -220,13 +222,13 @@ export const settingsService = {
   getSettings() {
     return getDb().settings;
   },
-  async updateSchool(data: Partial<ReturnType<typeof settingsService.getSchool>>) {
+  async updateSchool(data: Partial<School>) {
     await delay();
     mutate((db) => {
       db.school = { ...db.school, ...data };
     });
   },
-  async updateSettings(data: Partial<ReturnType<typeof settingsService.getSettings>>) {
+  async updateSettings(data: Partial<Settings>) {
     await delay();
     mutate((db) => {
       db.settings = { ...db.settings, ...data };

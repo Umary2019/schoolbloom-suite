@@ -60,7 +60,7 @@ export const resultService = {
         .filter((e) => e.s && !e.s.incomplete);
       const positions = rank(entries.map((e) => e.s!.total), settings.rankingMethod);
       entries.forEach((e, i) => {
-        e.s!.position = positions[i];
+        e.s!.position = positions[i] ?? null;
       });
     }
 
@@ -68,7 +68,7 @@ export const resultService = {
     const rankable = drafts.filter((d) => settings.includeIncompleteInRanking || !d.incomplete);
     const overall = rank(rankable.map((d) => d.totalScore), settings.rankingMethod);
     rankable.forEach((d, i) => {
-      d.position = overall[i];
+      d.position = overall[i] ?? null;
     });
 
     for (const d of drafts) {

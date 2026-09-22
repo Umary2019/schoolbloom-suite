@@ -104,11 +104,11 @@ export const attendanceService = {
         };
         db.attendanceSessions.push(session);
       } else {
-        session.status = opts.submit ? "submitted" : session.status;
+        session!.status = opts.submit ? "submitted" : session.status;
         session.markedAt = nowIso();
         session.markedBy = opts.markedBy ?? session.markedBy;
       }
-      const sessionId = session.id;
+      const sessionId = session!.id;
       db.attendanceRecords = db.attendanceRecords.filter((r) => r.sessionId !== sessionId);
       for (const row of sheet.rows) {
         db.attendanceRecords.push({

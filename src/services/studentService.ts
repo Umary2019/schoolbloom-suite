@@ -2,10 +2,12 @@ import { delay, getDb, mutate, uid } from "@/lib/db";
 import type { Guardian, ID, Student } from "@/types";
 
 export interface StudentWithRelations extends Student {
+  // decorated view model
+
   fullName: string;
   sectionName: string;
   className: string;
-  guardian?: Guardian;
+  guardian?: Guardian | undefined;
 }
 
 function decorate(student: Student): StudentWithRelations {

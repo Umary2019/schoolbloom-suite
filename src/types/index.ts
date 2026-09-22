@@ -41,11 +41,11 @@ export interface User {
   name: string;
   email: string;
   role: Role;
-  phone?: string;
+  phone?: string | undefined;
   status: "active" | "suspended";
   /** Linked domain record (teacher.id, guardian.id or student.id) */
-  linkedId?: ID;
-  lastLogin?: string;
+  linkedId?: ID | undefined;
+  lastLogin?: string | undefined;
 }
 
 export type Gender = "Male" | "Female";
@@ -56,15 +56,15 @@ export interface Student {
   admissionNo: string;
   firstName: string;
   lastName: string;
-  otherName?: string;
+  otherName?: string | undefined;
   gender: Gender;
   dateOfBirth: string;
   admissionDate: string;
   classSectionId: ID;
   guardianId: ID;
   status: StudentStatus;
-  photoUrl?: string;
-  address?: string;
+  photoUrl?: string | undefined;
+  address?: string | undefined;
 }
 
 export interface Guardian {
@@ -73,9 +73,9 @@ export interface Guardian {
   phone: string;
   email: string;
   relationship: "Father" | "Mother" | "Uncle" | "Aunt" | "Guardian";
-  occupation?: string;
+  occupation?: string | undefined;
   notificationPreference: "SMS" | "Email" | "Both";
-  address?: string;
+  address?: string | undefined;
 }
 
 export interface Teacher {
@@ -104,7 +104,7 @@ export interface ClassSection {
   classId: ID;
   name: string; // JSS 1A
   arm: string; // A / Science
-  formMasterId?: ID;
+  formMasterId?: ID | undefined;
   capacity: number;
 }
 
@@ -158,7 +158,7 @@ export interface AssessmentComponent {
 export interface AssessmentScheme {
   id: ID;
   name: string;
-  description?: string;
+  description?: string | undefined;
   active: boolean;
 }
 
@@ -185,11 +185,11 @@ export interface AttendanceSession {
   classSectionId: ID;
   termId: ID;
   mode: "daily" | "period";
-  subjectId?: ID;
-  period?: number;
+  subjectId?: ID | undefined;
+  period?: number | undefined;
   status: "draft" | "submitted";
-  markedBy?: ID;
-  markedAt?: string;
+  markedBy?: ID | undefined;
+  markedAt?: string | undefined;
 }
 
 export interface AttendanceRecord {
@@ -197,7 +197,7 @@ export interface AttendanceRecord {
   sessionId: ID;
   studentId: ID;
   status: AttendanceStatus;
-  note?: string;
+  note?: string | undefined;
 }
 
 export type SubmissionStatus =
@@ -216,9 +216,9 @@ export interface ScoreSubmission {
   termId: ID;
   teacherId: ID;
   status: SubmissionStatus;
-  submittedAt?: string;
-  reviewedAt?: string;
-  rejectionReason?: string;
+  submittedAt?: string | undefined;
+  reviewedAt?: string | undefined;
+  rejectionReason?: string | undefined;
 }
 
 export interface Score {
@@ -265,10 +265,10 @@ export interface TermResult {
   attendancePercentage: number;
   incomplete: boolean;
   status: ResultStatus;
-  teacherComment?: string;
-  formMasterComment?: string;
-  principalComment?: string;
-  calculatedAt?: string;
+  teacherComment?: string | undefined;
+  formMasterComment?: string | undefined;
+  principalComment?: string | undefined;
+  calculatedAt?: string | undefined;
 }
 
 export interface ReportCard {
@@ -299,9 +299,9 @@ export interface AuditLog {
   entity: string;
   description: string;
   status: "success" | "failed";
-  reason?: string;
-  before?: unknown;
-  after?: unknown;
+  reason?: string | undefined;
+  before?: unknown | undefined;
+  after?: unknown | undefined;
 }
 
 export interface GradeBand {

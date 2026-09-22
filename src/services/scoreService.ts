@@ -14,7 +14,7 @@ export interface ScoreRow {
 }
 
 export interface ScoreSheet {
-  submission?: ScoreSubmission;
+  submission?: ScoreSubmission | undefined;
   classSectionId: ID;
   subjectId: ID;
   termId: ID;
@@ -143,7 +143,8 @@ export const scoreService = {
       submission.status = status;
       if (status === "submitted") submission.submittedAt = nowIso();
       if (status === "verified" || status === "rejected") submission.reviewedAt = nowIso();
-      submission.rejectionReason = status === "rejected" ? reason : undefined;
+      if (status === "rejected") submission.rejectionReason = reason;
+      else delete submission.rejectionReason;
     });
   },
 
