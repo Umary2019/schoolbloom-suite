@@ -8,6 +8,7 @@ import { buildSeed } from "@/mock/seed";
 const STORAGE_KEY = "giss-sms-db-v1";
 
 let cache: Database | null = null;
+let version = 0;
 const listeners = new Set<() => void>();
 
 function load(): Database {
@@ -41,6 +42,7 @@ function persist(db: Database) {
       /* ignore */
     }
   }
+  version += 1;
   listeners.forEach((l) => l());
 }
 
@@ -69,3 +71,7 @@ export const nowIso = () => new Date().toISOString();
 
 /** Simulated network latency so loading states are real. */
 export const delay = (ms = 220) => new Promise<void>((r) => setTimeout(r, ms));
+
+export function getVersion() {
+  return version;
+}
