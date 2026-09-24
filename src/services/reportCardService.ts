@@ -20,9 +20,7 @@ export const reportCardService = {
     if (!result) throw new Error("Results have not been calculated for this student yet.");
     const id = uid("rpt");
     mutate((db) => {
-      const existing = db.reportCards.find(
-        (r) => r.studentId === studentId && r.termId === termId,
-      );
+      const existing = db.reportCards.find((r) => r.studentId === studentId && r.termId === termId);
       if (existing) {
         existing.generatedAt = nowIso();
         existing.status = result.status === "published" ? "published" : "generated";

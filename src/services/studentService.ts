@@ -38,7 +38,9 @@ export const studentService = {
       .sort((a, b) => a.fullName.localeCompare(b.fullName));
   },
   getByGuardian(guardianId: ID): StudentWithRelations[] {
-    return getDb().students.filter((s) => s.guardianId === guardianId).map(decorate);
+    return getDb()
+      .students.filter((s) => s.guardianId === guardianId)
+      .map(decorate);
   },
   async createStudent(data: Omit<Student, "id" | "admissionNo"> & { admissionNo?: string }) {
     await delay();
@@ -69,7 +71,15 @@ export const studentService = {
   toCsv(rows: StudentWithRelations[]): string {
     const header = ["Admission No", "Name", "Gender", "Class", "Guardian", "Phone", "Status"];
     const body = rows.map((r) =>
-      [r.admissionNo, r.fullName, r.gender, r.sectionName, r.guardian?.name ?? "", r.guardian?.phone ?? "", r.status]
+      [
+        r.admissionNo,
+        r.fullName,
+        r.gender,
+        r.sectionName,
+        r.guardian?.name ?? "",
+        r.guardian?.phone ?? "",
+        r.status,
+      ]
         .map((v) => `"${String(v).replace(/"/g, '""')}"`)
         .join(","),
     );
@@ -81,7 +91,9 @@ export const guardianService = {
   getGuardians(): (Guardian & { children: StudentWithRelations[] })[] {
     return getDb().guardians.map((g) => ({
       ...g,
-      children: getDb().students.filter((s) => s.guardianId === g.id).map(decorate),
+      children: getDb()
+        .students.filter((s) => s.guardianId === g.id)
+        .map(decorate),
     }));
   },
   getGuardian(id: ID) {

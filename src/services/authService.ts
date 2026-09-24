@@ -16,9 +16,7 @@ export const authService = {
 
   async login(email: string, password: string): Promise<User> {
     await delay(400);
-    const user = getDb().users.find(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase(),
-    );
+    const user = getDb().users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
     if (!user) throw new Error("No demo account exists for that email address.");
     if (password !== DEMO_PASSWORD) throw new Error("Incorrect password.");
     if (user.status !== "active") throw new Error("This account has been suspended.");
@@ -46,9 +44,7 @@ export const authService = {
 
   async requestPasswordReset(email: string): Promise<string> {
     await delay(500);
-    const exists = getDb().users.some(
-      (u) => u.email.toLowerCase() === email.trim().toLowerCase(),
-    );
+    const exists = getDb().users.some((u) => u.email.toLowerCase() === email.trim().toLowerCase());
     if (!exists) throw new Error("No demo account exists for that email address.");
     // A real implementation will call the backend, which owns the email delivery.
     return `A password reset link would be sent to ${email} once the backend is connected.`;

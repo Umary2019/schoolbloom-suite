@@ -58,7 +58,10 @@ export const resultService = {
       const entries = drafts
         .map((d) => ({ d, s: d.subjects.find((x) => x.subjectId === submission.subjectId) }))
         .filter((e) => e.s && !e.s.incomplete);
-      const positions = rank(entries.map((e) => e.s!.total), settings.rankingMethod);
+      const positions = rank(
+        entries.map((e) => e.s!.total),
+        settings.rankingMethod,
+      );
       entries.forEach((e, i) => {
         e.s!.position = positions[i] ?? null;
       });
@@ -66,7 +69,10 @@ export const resultService = {
 
     // Overall positions — incomplete results are excluded unless the school allows them.
     const rankable = drafts.filter((d) => settings.includeIncompleteInRanking || !d.incomplete);
-    const overall = rank(rankable.map((d) => d.totalScore), settings.rankingMethod);
+    const overall = rank(
+      rankable.map((d) => d.totalScore),
+      settings.rankingMethod,
+    );
     rankable.forEach((d, i) => {
       d.position = overall[i] ?? null;
     });
@@ -126,11 +132,7 @@ export const resultService = {
   },
 
   /** Bulk status change for a whole class — approve / publish / lock / reopen. */
-  async setClassStatus(
-    classSectionId: ID,
-    termId: ID,
-    status: ResultStatus,
-  ) {
+  async setClassStatus(classSectionId: ID, termId: ID, status: ResultStatus) {
     await delay(320);
     mutate((db) => {
       db.results.forEach((r) => {
@@ -139,7 +141,12 @@ export const resultService = {
     });
   },
 
-  async updateComments(resultId: ID, comments: Partial<Pick<TermResult, "teacherComment" | "formMasterComment" | "principalComment">>) {
+  async updateComments(
+    resultId: ID,
+    comments: Partial<
+      Pick<TermResult, "teacherComment" | "formMasterComment" | "principalComment">
+    >,
+  ) {
     await delay();
     mutate((db) => {
       const r = db.results.find((x) => x.id === resultId);

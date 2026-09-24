@@ -33,8 +33,7 @@ function findSession(params: {
       s.date === params.date &&
       s.classSectionId === params.classSectionId &&
       s.mode === params.mode &&
-      (params.mode === "daily" ||
-        (s.subjectId === params.subjectId && s.period === params.period)),
+      (params.mode === "daily" || (s.subjectId === params.subjectId && s.period === params.period)),
   );
 }
 
@@ -51,9 +50,7 @@ export const attendanceService = {
     const roster = db.students
       .filter((s) => s.classSectionId === params.classSectionId && s.status === "active")
       .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`));
-    const records = session
-      ? db.attendanceRecords.filter((r) => r.sessionId === session.id)
-      : [];
+    const records = session ? db.attendanceRecords.filter((r) => r.sessionId === session.id) : [];
     return {
       sessionId: session?.id,
       date: params.date,
@@ -195,7 +192,9 @@ export const attendanceService = {
   /** Attendance trend across the last N marked school days. */
   getTrend(limit = 10) {
     const db = getDb();
-    const dates = [...new Set(db.attendanceSessions.filter((s) => s.mode === "daily").map((s) => s.date))]
+    const dates = [
+      ...new Set(db.attendanceSessions.filter((s) => s.mode === "daily").map((s) => s.date)),
+    ]
       .sort()
       .slice(-limit);
     return dates.map((date) => {

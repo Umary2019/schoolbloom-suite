@@ -51,10 +51,22 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Attendance",
     items: [
-      { label: "Daily Attendance", to: "/attendance", roles: ["administrator", "teacher", "form_master"] },
-      { label: "Period Attendance", to: "/attendance/period", roles: ["administrator", "teacher", "form_master"] },
+      {
+        label: "Daily Attendance",
+        to: "/attendance",
+        roles: ["administrator", "teacher", "form_master"],
+      },
+      {
+        label: "Period Attendance",
+        to: "/attendance/period",
+        roles: ["administrator", "teacher", "form_master"],
+      },
       { label: "Attendance History", to: "/attendance/history", roles: STAFF },
-      { label: "Attendance Reports", to: "/attendance/reports", roles: ["administrator", "principal", "form_master"] },
+      {
+        label: "Attendance Reports",
+        to: "/attendance/reports",
+        roles: ["administrator", "principal", "form_master"],
+      },
     ],
   },
   {
@@ -62,8 +74,16 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Assessment Schemes", to: "/assessments", roles: ["administrator", "exam_officer"] },
       { label: "Score Entry", to: "/scores", roles: ["administrator", "teacher", "form_master"] },
-      { label: "Score Review", to: "/score-review", roles: ["administrator", "exam_officer", "principal"] },
-      { label: "Results", to: "/results", roles: ["administrator", "principal", "exam_officer", "form_master"] },
+      {
+        label: "Score Review",
+        to: "/score-review",
+        roles: ["administrator", "exam_officer", "principal"],
+      },
+      {
+        label: "Results",
+        to: "/results",
+        roles: ["administrator", "principal", "exam_officer", "form_master"],
+      },
       { label: "Report Cards", to: "/report-cards", roles: [...STAFF, "parent", "student"] },
     ],
   },
@@ -88,9 +108,10 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 export function navForRole(role: Role): NavGroup[] {
-  return NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.roles.includes(role)) })).filter(
-    (g) => g.items.length > 0,
-  );
+  return NAV_GROUPS.map((g) => ({
+    ...g,
+    items: g.items.filter((i) => i.roles.includes(role)),
+  })).filter((g) => g.items.length > 0);
 }
 
 export function canAccess(role: Role | undefined, path: string): boolean {

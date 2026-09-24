@@ -9,9 +9,7 @@ export const assessmentService = {
   getComponents(schemeId?: ID): AssessmentComponent[] {
     const db = getDb();
     const id = schemeId ?? db.schemes.find((s) => s.active)?.id ?? db.schemes[0]?.id;
-    return db.components
-      .filter((c) => c.schemeId === id)
-      .sort((a, b) => a.order - b.order);
+    return db.components.filter((c) => c.schemeId === id).sort((a, b) => a.order - b.order);
   },
   activeScheme(): AssessmentScheme | undefined {
     const db = getDb();

@@ -3,7 +3,13 @@ import { useMemo, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -109,7 +115,10 @@ export function DataTable<T>({
           <thead>
             <tr className="border-b bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
               {columns.map((c) => (
-                <th key={c.header} className={cn("whitespace-nowrap px-4 py-2.5 font-medium", c.className)}>
+                <th
+                  key={c.header}
+                  className={cn("whitespace-nowrap px-4 py-2.5 font-medium", c.className)}
+                >
                   {c.header}
                 </th>
               ))}
@@ -120,7 +129,10 @@ export function DataTable<T>({
               <tr
                 key={rowKey(row)}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
-                className={cn("border-b last:border-0", onRowClick && "cursor-pointer hover:bg-muted/40")}
+                className={cn(
+                  "border-b last:border-0",
+                  onRowClick && "cursor-pointer hover:bg-muted/40",
+                )}
               >
                 {columns.map((c) => (
                   <td key={c.header} className={cn("px-4 py-2.5 align-middle", c.className)}>
@@ -138,13 +150,25 @@ export function DataTable<T>({
             {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total}
           </span>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" size="icon" aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Previous page"
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
+            >
               <ChevronLeft className="size-4" />
             </Button>
             <span>
               Page {page} of {pages}
             </span>
-            <Button variant="ghost" size="icon" aria-label="Next page" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Next page"
+              disabled={page >= pages}
+              onClick={() => setPage(page + 1)}
+            >
               <ChevronRight className="size-4" />
             </Button>
           </div>
@@ -205,7 +229,11 @@ export function ConfirmDialog({
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
             disabled={blocked || busy}
-            className={destructive ? "bg-destructive text-destructive-foreground hover:bg-destructive/90" : undefined}
+            className={
+              destructive
+                ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                : undefined
+            }
             onClick={async (e) => {
               e.preventDefault();
               setBusy(true);
@@ -251,9 +279,16 @@ export function toCsv(headers: string[], rows: (string | number)[][]) {
 }
 
 export const fmtDate = (iso?: string) =>
-  iso ? new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" }) : "—";
+  iso
+    ? new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })
+    : "—";
 export const fmtDateTime = (iso?: string) =>
   iso
-    ? new Date(iso).toLocaleString("en-NG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+    ? new Date(iso).toLocaleString("en-NG", {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      })
     : "—";
 export const todayIso = () => new Date().toISOString().slice(0, 10);

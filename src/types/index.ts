@@ -7,13 +7,7 @@
 export type ID = string;
 
 export type Role =
-  | "administrator"
-  | "principal"
-  | "exam_officer"
-  | "teacher"
-  | "form_master"
-  | "parent"
-  | "student";
+  "administrator" | "principal" | "exam_officer" | "teacher" | "form_master" | "parent" | "student";
 
 export const ROLE_LABELS: Record<Role, string> = {
   administrator: "Administrator",
@@ -162,13 +156,7 @@ export interface AssessmentScheme {
   active: boolean;
 }
 
-export type AttendanceStatus =
-  | "present"
-  | "absent"
-  | "late"
-  | "excused"
-  | "medical"
-  | "authorized";
+export type AttendanceStatus = "present" | "absent" | "late" | "excused" | "medical" | "authorized";
 
 export const ATTENDANCE_STATUSES: AttendanceStatus[] = [
   "present",
@@ -201,12 +189,7 @@ export interface AttendanceRecord {
 }
 
 export type SubmissionStatus =
-  | "draft"
-  | "submitted"
-  | "verified"
-  | "rejected"
-  | "locked"
-  | "published";
+  "draft" | "submitted" | "verified" | "rejected" | "locked" | "published";
 
 /** One teacher's score sheet for a (class section, subject, term). */
 export interface ScoreSubmission {
@@ -231,12 +214,7 @@ export interface Score {
 }
 
 export type ResultStatus =
-  | "draft"
-  | "calculated"
-  | "under_review"
-  | "approved"
-  | "published"
-  | "locked";
+  "draft" | "calculated" | "under_review" | "approved" | "published" | "locked";
 
 export interface SubjectResult {
   subjectId: ID;

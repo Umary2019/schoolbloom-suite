@@ -67,16 +67,19 @@ export const scoreService = {
     const students = db.students
       .filter((s) => s.classSectionId === params.classSectionId && s.status === "active")
       .sort((a, b) => `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`));
-    const scores = submission
-      ? db.scores.filter((s) => s.submissionId === submission.id)
-      : [];
+    const scores = submission ? db.scores.filter((s) => s.submissionId === submission.id) : [];
     return {
       submission,
       ...params,
       status: submission?.status ?? "none",
       rows: students.map((student) => {
         const values = scores.find((s) => s.studentId === student.id)?.values ?? {};
-        const result = buildSubjectResult(params.subjectId, values, components, db.settings.gradeBands);
+        const result = buildSubjectResult(
+          params.subjectId,
+          values,
+          components,
+          db.settings.gradeBands,
+        );
         return {
           studentId: student.id,
           name: `${student.firstName} ${student.lastName}`,

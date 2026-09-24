@@ -64,8 +64,7 @@ export function resetDb() {
   persist(buildSeed());
 }
 
-export const uid = (prefix: string) =>
-  `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+export const uid = (prefix: string) => `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
 
 export const nowIso = () => new Date().toISOString();
 

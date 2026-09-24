@@ -144,7 +144,14 @@
 }
 
 @media print {
-  .no-print { display: none !important; }
-  .print-area { box-shadow: none !important; border: none !important; }
-  body { background: #fff !important; }
+  .no-print {
+    display: none !important;
+  }
+  .print-area {
+    box-shadow: none !important;
+    border: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
 }

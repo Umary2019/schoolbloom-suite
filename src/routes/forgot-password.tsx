@@ -14,7 +14,10 @@ export const Route = createFileRoute("/forgot-password")({
       { title: "Reset password — GISS School Management System" },
       { name: "description", content: "Request a password reset link for the GISS school portal." },
       { property: "og:title", content: "Reset password — GISS School Management System" },
-      { property: "og:description", content: "Request a password reset link for the GISS school portal." },
+      {
+        property: "og:description",
+        content: "Request a password reset link for the GISS school portal.",
+      },
     ],
   }),
   component: ForgotPasswordPage,
@@ -45,9 +48,7 @@ function ForgotPasswordPage() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>Forgot password</CardTitle>
-          <CardDescription>
-            Enter the email address linked to your school account.
-          </CardDescription>
+          <CardDescription>Enter the email address linked to your school account.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit} className="space-y-4">
