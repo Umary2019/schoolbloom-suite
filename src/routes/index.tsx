@@ -33,8 +33,10 @@ const DEMO_ACCOUNTS = [
   { email: "admin@school.demo", label: "Administrator" },
   { email: "principal@school.demo", label: "Principal" },
   { email: "exam@school.demo", label: "Examination Officer" },
+  { email: "bursar@school.demo", label: "Accountant / Bursar" },
   { email: "teacher@school.demo", label: "Teacher" },
   { email: "formmaster@school.demo", label: "Form Master" },
+  { email: "librarian@school.demo", label: "Librarian" },
   { email: "parent@school.demo", label: "Parent" },
   { email: "student@school.demo", label: "Student" },
 ];

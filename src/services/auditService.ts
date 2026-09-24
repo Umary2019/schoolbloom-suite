@@ -26,4 +26,14 @@ export const auditService = {
       });
     });
   },
+  log(action: string, entity: string, description: string, reason?: string) {
+    this.record({
+      userId: "usr-admin-1",
+      userName: "System Administrator",
+      action,
+      entity,
+      description,
+      reason,
+    });
+  },
 };

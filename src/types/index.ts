@@ -7,7 +7,15 @@
 export type ID = string;
 
 export type Role =
-  "administrator" | "principal" | "exam_officer" | "teacher" | "form_master" | "parent" | "student";
+  | "administrator"
+  | "principal"
+  | "exam_officer"
+  | "teacher"
+  | "form_master"
+  | "parent"
+  | "student"
+  | "accountant"
+  | "librarian";
 
 export const ROLE_LABELS: Record<Role, string> = {
   administrator: "Administrator",
@@ -17,6 +25,8 @@ export const ROLE_LABELS: Record<Role, string> = {
   form_master: "Form Master",
   parent: "Parent",
   student: "Student",
+  accountant: "Accountant / Bursar",
+  librarian: "Librarian",
 };
 
 export interface School {
@@ -291,6 +301,26 @@ export interface GradeBand {
 
 export type RankingMethod = "competition" | "dense";
 
+export interface ModuleFlags {
+  admissions: boolean;
+  promotion: boolean;
+  timetable: boolean;
+  exams: boolean;
+  calendar: boolean;
+  announcements: boolean;
+  messages: boolean;
+  discipline: boolean;
+  health: boolean;
+  library: boolean;
+  inventory: boolean;
+  transport: boolean;
+  hostel: boolean;
+  finance: boolean;
+  staff: boolean;
+  reports: boolean;
+  import: boolean;
+}
+
 export interface Settings {
   gradeBands: GradeBand[];
   rankingMethod: RankingMethod;
@@ -300,6 +330,307 @@ export interface Settings {
   allowedAttendanceStatuses: AttendanceStatus[];
   currentSessionId: ID;
   currentTermId: ID;
+  moduleFlags: ModuleFlags;
+}
+
+export interface AdmissionApplication {
+  id: ID;
+  applicationNo: string;
+  applicantFirstName: string;
+  applicantLastName: string;
+  applicantOtherName?: string | undefined;
+  gender: Gender;
+  dateOfBirth: string;
+  targetClassId: ID;
+  guardianName: string;
+  guardianPhone: string;
+  guardianEmail: string;
+  guardianRelationship: "Father" | "Mother" | "Uncle" | "Aunt" | "Guardian";
+  guardianAddress?: string | undefined;
+  previousSchool?: string | undefined;
+  entranceScore?: number | undefined;
+  status: "pending" | "under_review" | "approved" | "rejected" | "enrolled";
+  appliedDate: string;
+  reviewNotes?: string | undefined;
+  decisionDate?: string | undefined;
+}
+
+export interface PromotionRecord {
+  id: ID;
+  studentId: ID;
+  fromSectionId: ID;
+  toSectionId?: ID | undefined;
+  fromSessionId: ID;
+  toSessionId: ID;
+  status: "promoted" | "repeated" | "graduated" | "withdrawn";
+  averageScore: number;
+  decisionDate: string;
+  approvedBy: ID;
+  remarks?: string | undefined;
+}
+
+export type DayOfWeek = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday";
+
+export interface TimetableSlot {
+  id: ID;
+  classSectionId: ID;
+  subjectId: ID;
+  teacherId: ID;
+  dayOfWeek: DayOfWeek;
+  period: number;
+  startTime: string;
+  endTime: string;
+  room: string;
+}
+
+export interface ExamSchedule {
+  id: ID;
+  termId: ID;
+  subjectId: ID;
+  classId: ID;
+  examDate: string;
+  startTime: string;
+  endTime: string;
+  hall: string;
+  invigilatorTeacherId: ID;
+  totalMarks: number;
+  instructions?: string | undefined;
+}
+
+export interface ExamCandidate {
+  id: ID;
+  examScheduleId: ID;
+  studentId: ID;
+  seatNumber: string;
+  attendance: "present" | "absent" | "late";
+  notes?: string | undefined;
+}
+
+export interface CalendarEvent {
+  id: ID;
+  title: string;
+  description?: string | undefined;
+  startDate: string;
+  endDate: string;
+  type: "academic" | "holiday" | "exam" | "meeting" | "sports";
+  audience: Role[];
+  location?: string | undefined;
+}
+
+export interface Announcement {
+  id: ID;
+  title: string;
+  content: string;
+  category: "general" | "urgent" | "academic" | "event";
+  targetRoles: Role[];
+  authorName: string;
+  postedAt: string;
+  pinned: boolean;
+  expiresAt?: string | undefined;
+}
+
+export interface StudentHealthProfile {
+  id: ID;
+  studentId: ID;
+  bloodGroup: "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" | "O-";
+  genotype: "AA" | "AS" | "SS" | "AC";
+  allergies: string[];
+  chronicConditions?: string | undefined;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
+  immunizationStatus: "Complete" | "Partial" | "Pending";
+  medicalNotes?: string | undefined;
+}
+
+export interface MedicalIncident {
+  id: ID;
+  studentId: ID;
+  date: string;
+  symptoms: string;
+  treatmentGiven: string;
+  administeredBy: string;
+  admittedToSickBay: boolean;
+  parentContacted: boolean;
+}
+
+export interface DisciplineRecord {
+  id: ID;
+  studentId: ID;
+  incidentDate: string;
+  infraction: string;
+  category: "minor" | "moderate" | "severe";
+  actionTaken: string;
+  reportedByTeacherId: ID;
+  status: "open" | "resolved" | "appealed";
+  parentNotified: boolean;
+  notes?: string | undefined;
+}
+
+export interface LibraryBook {
+  id: ID;
+  isbn: string;
+  title: string;
+  author: string;
+  category: "Science" | "Mathematics" | "Literature" | "Social Sciences" | "Reference" | "Fiction";
+  totalCopies: number;
+  availableCopies: number;
+  shelfLocation: string;
+}
+
+export interface BookBorrowing {
+  id: ID;
+  bookId: ID;
+  borrowerType: "student" | "staff";
+  borrowerId: ID;
+  borrowDate: string;
+  dueDate: string;
+  returnDate?: string | undefined;
+  status: "borrowed" | "returned" | "overdue";
+  fineAmount?: number | undefined;
+}
+
+export interface InventoryAsset {
+  id: ID;
+  assetTag: string;
+  name: string;
+  category: "Furniture" | "Laboratory" | "Electronics" | "Sports" | "Office";
+  serialNumber?: string | undefined;
+  purchaseDate: string;
+  cost: number;
+  condition: "excellent" | "good" | "fair" | "damaged" | "under_repair" | "disposed";
+  location: string;
+  assignedTo?: string | undefined;
+}
+
+export interface Vehicle {
+  id: ID;
+  plateNumber: string;
+  model: string;
+  driverName: string;
+  driverPhone: string;
+  capacity: number;
+  status: "active" | "maintenance" | "inactive";
+}
+
+export interface TransportRoute {
+  id: ID;
+  name: string;
+  vehicleId: ID;
+  morningDeparture: string;
+  afternoonDeparture: string;
+  stops: string[];
+  farePerTerm: number;
+  studentIds: ID[];
+}
+
+export interface Hostel {
+  id: ID;
+  name: string;
+  gender: Gender;
+  wardenName: string;
+  wardenPhone: string;
+  capacity: number;
+}
+
+export interface HostelRoom {
+  id: ID;
+  hostelId: ID;
+  roomNumber: string;
+  capacity: number;
+}
+
+export interface HostelBed {
+  id: ID;
+  roomId: ID;
+  bedNumber: string;
+  studentId?: ID | undefined;
+  status: "occupied" | "available" | "reserved" | "maintenance";
+}
+
+export interface FeeStructure {
+  id: ID;
+  name: string;
+  classLevel: ClassLevel | "ALL";
+  termId: ID;
+  amount: number;
+  compulsory: boolean;
+}
+
+export interface InvoiceItem {
+  feeStructureId?: ID | undefined;
+  name: string;
+  amount: number;
+}
+
+export interface Invoice {
+  id: ID;
+  invoiceNo: string;
+  studentId: ID;
+  termId: ID;
+  dueDate: string;
+  items: InvoiceItem[];
+  totalAmount: number;
+  paidAmount: number;
+  balance: number;
+  status: "unpaid" | "partial" | "paid" | "overdue";
+  createdAt: string;
+}
+
+export interface Payment {
+  id: ID;
+  receiptNo: string;
+  invoiceId: ID;
+  studentId: ID;
+  amount: number;
+  method: "Bank Transfer" | "Cash" | "Card" | "POS" | "Bank Draft";
+  reference: string;
+  paymentDate: string;
+  recordedBy: string;
+  notes?: string | undefined;
+}
+
+export interface StaffMember {
+  id: ID;
+  staffNo: string;
+  name: string;
+  gender: Gender;
+  department:
+    | "Academic"
+    | "Administration"
+    | "Bursary / Accounts"
+    | "Library"
+    | "Health Services"
+    | "Works & Transport"
+    | "Security";
+  jobTitle: string;
+  phone: string;
+  email: string;
+  qualification: string;
+  employmentType: "Full-Time" | "Part-Time" | "Contract";
+  employedOn: string;
+  status: "active" | "on_leave" | "terminated";
+}
+
+export interface BroadcastMessage {
+  id: ID;
+  subject: string;
+  body: string;
+  channel: "SMS" | "Email" | "Both" | "In-App";
+  targetAudience: "All Parents" | "All Teachers" | "Class Specific" | "Debtors Only";
+  targetClassSectionId?: ID | undefined;
+  sentAt: string;
+  sentBy: string;
+  totalRecipients: number;
+  deliveredCount: number;
+  failedCount: number;
+  status: "sent" | "delivered" | "queued";
+}
+
+export interface MessageTemplate {
+  id: ID;
+  name: string;
+  category: "Fee Reminder" | "General Notice" | "Term Resumption" | "Discipline" | "Exam Schedule";
+  body: string;
 }
 
 export interface Database {
@@ -325,4 +656,29 @@ export interface Database {
   notifications: AppNotification[];
   auditLogs: AuditLog[];
   settings: Settings;
+  // Extended commercial SMS entities
+  applications: AdmissionApplication[];
+  promotions: PromotionRecord[];
+  timetables: TimetableSlot[];
+  exams: ExamSchedule[];
+  examCandidates: ExamCandidate[];
+  events: CalendarEvent[];
+  announcements: Announcement[];
+  healthProfiles: StudentHealthProfile[];
+  medicalIncidents: MedicalIncident[];
+  disciplineRecords: DisciplineRecord[];
+  books: LibraryBook[];
+  borrowings: BookBorrowing[];
+  assets: InventoryAsset[];
+  vehicles: Vehicle[];
+  routes: TransportRoute[];
+  hostels: Hostel[];
+  rooms: HostelRoom[];
+  beds: HostelBed[];
+  feeStructures: FeeStructure[];
+  invoices: Invoice[];
+  payments: Payment[];
+  staff: StaffMember[];
+  broadcasts: BroadcastMessage[];
+  messageTemplates: MessageTemplate[];
 }

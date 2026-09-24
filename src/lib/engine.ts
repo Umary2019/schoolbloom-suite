@@ -159,3 +159,85 @@ export function canTransition(from: string, to: string): boolean {
 export function isResultEditable(status: string): boolean {
   return status !== "locked" && status !== "published";
 }
+
+/** Timetable collision check between two period slots. */
+export function checkTimetableClash(
+  s1: {
+    dayOfWeek: string;
+    period: number;
+    teacherId: string;
+    room?: string;
+    classSectionId: string;
+  },
+  s2: {
+    dayOfWeek: string;
+    period: number;
+    teacherId: string;
+    room?: string;
+    classSectionId: string;
+  },
+): { clash: boolean; reason?: "teacher" | "room" | "section" } {
+  if (s1.dayOfWeek !== s2.dayOfWeek || s1.period !== s2.period) {
+    return { clash: false };
+  }
+  if (s1.teacherId === s2.teacherId) {
+    return { clash: true, reason: "teacher" };
+  }
+  if (s1.room && s2.room && s1.room.trim().toLowerCase() === s2.room.trim().toLowerCase()) {
+    return { clash: true, reason: "room" };
+  }
+  if (s1.classSectionId === s2.classSectionId) {
+    return { clash: true, reason: "section" };
+  }
+  return { clash: false };
+}
+
+/** Exam schedule collision check (date overlap, time window overlap, venue or invigilator overlap). */
+export function checkExamClash(
+  e1: {
+    examDate: string;
+    startTime: string;
+    endTime: string;
+    hall?: string;
+    invigilatorTeacherId: string;
+  },
+  e2: {
+    examDate: string;
+    startTime: string;
+    endTime: string;
+    hall?: string;
+    invigilatorTeacherId: string;
+  },
+): { clash: boolean; reason?: "invigilator" | "hall" } {
+  if (e1.examDate !== e2.examDate) return { clash: false };
+  const overlaps = e1.startTime < e2.endTime && e2.startTime < e1.endTime;
+  if (!overlaps) return { clash: false };
+
+  if (e1.invigilatorTeacherId === e2.invigilatorTeacherId) {
+    return { clash: true, reason: "invigilator" };
+  }
+  if (e1.hall && e2.hall && e1.hall.trim().toLowerCase() === e2.hall.trim().toLowerCase()) {
+    return { clash: true, reason: "hall" };
+  }
+  return { clash: false };
+}
+
+/** Invoice balance and payment status calculation. */
+export function calculateInvoiceBalance(
+  totalAmount: number,
+  paidAmount: number,
+): { balance: number; status: "paid" | "partial" | "unpaid" } {
+  const balance = Math.max(0, totalAmount - paidAmount);
+  const status = balance === 0 ? "paid" : paidAmount > 0 ? "partial" : "unpaid";
+  return { balance, status };
+}
+
+/** Library copy borrowing availability check. */
+export function canBorrowBook(availableCopies: number): boolean {
+  return availableCopies > 0;
+}
+
+/** Transport bus route capacity limit check. */
+export function canAssignTransport(enrolledCount: number, vehicleCapacity: number): boolean {
+  return enrolledCount < vehicleCapacity;
+}

@@ -40,26 +40,26 @@ Use realistic Nigerian school terminology, names, classes, subjects, and academi
 
 Use:
 
-* Next.js
-* React
-* TypeScript
-* Tailwind CSS
-* shadcn/ui or another clean component system
-* Lucide icons
-* Reusable components
-* Responsive layouts
-* Form validation
-* TypeScript interfaces/types
-* Local mock data/service layer
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- shadcn/ui or another clean component system
+- Lucide icons
+- Reusable components
+- Responsive layouts
+- Form validation
+- TypeScript interfaces/types
+- Local mock data/service layer
 
 Do not introduce unnecessary libraries.
 
 The frontend must work well on:
 
-* Desktop
-* Laptop
-* Tablet
-* Android/mobile browser
+- Desktop
+- Laptop
+- Tablet
+- Android/mobile browser
 
 # 3. Design direction
 
@@ -67,38 +67,38 @@ Create a professional school-management dashboard.
 
 Design characteristics:
 
-* Clean
-* Modern
-* Professional
-* Minimal
-* Accessible
-* Fast
-* Easy for teachers to understand
-* Suitable for Nigerian schools
-* Not overly colorful
-* Not visually complicated
+- Clean
+- Modern
+- Professional
+- Minimal
+- Accessible
+- Fast
+- Easy for teachers to understand
+- Suitable for Nigerian schools
+- Not overly colorful
+- Not visually complicated
 
 Use a consistent design system throughout the application.
 
 Include:
 
-* Sidebar navigation on desktop
-* Responsive navigation on mobile
-* Top header
-* Breadcrumbs where useful
-* Dashboard cards
-* Data tables
-* Search
-* Filters
-* Pagination
-* Tabs
-* Drawers/modals
-* Confirmation dialogs
-* Toast notifications
-* Empty states
-* Loading states
-* Error states
-* Skeleton loaders
+- Sidebar navigation on desktop
+- Responsive navigation on mobile
+- Top header
+- Breadcrumbs where useful
+- Dashboard cards
+- Data tables
+- Search
+- Filters
+- Pagination
+- Tabs
+- Drawers/modals
+- Confirmation dialogs
+- Toast notifications
+- Empty states
+- Loading states
+- Error states
+- Skeleton loaders
 
 The UI must look like a real finished commercial application, not a prototype.
 
@@ -108,45 +108,45 @@ Create the following major areas:
 
 AUTH
 
-* Login
-* Forgot Password
-* Profile
+- Login
+- Forgot Password
+- Profile
 
 DASHBOARD
 
-* School dashboard
+- School dashboard
 
 ACADEMICS
 
-* Students
-* Guardians
-* Classes
-* Class Arms/Sections
-* Subjects
-* Teachers
-* Teacher Assignments
-* Academic Sessions
-* Terms
-* Assessment Schemes
-* Assessment Components
-* Scores
-* Results
-* Report Cards
+- Students
+- Guardians
+- Classes
+- Class Arms/Sections
+- Subjects
+- Teachers
+- Teacher Assignments
+- Academic Sessions
+- Terms
+- Assessment Schemes
+- Assessment Components
+- Scores
+- Results
+- Report Cards
 
 ATTENDANCE
 
-* Daily Attendance
-* Period/Class Attendance
-* Attendance History
-* Attendance Reports
+- Daily Attendance
+- Period/Class Attendance
+- Attendance History
+- Attendance Reports
 
 MANAGEMENT
 
-* Users
-* Roles & Permissions
-* School Settings
-* Notifications
-* Audit Logs
+- Users
+- Roles & Permissions
+- School Settings
+- Notifications
+- Audit Logs
 
 # 5. Frontend-only architecture
 
@@ -213,23 +213,23 @@ without rewriting the pages.
 
 Create realistic mock data for:
 
-* One school
-* Academic session 2026/2027
-* First Term
-* At least 3 classes
-* At least 3 class arms
-* At least 50 students
-* At least 10 teachers
-* At least 10 subjects
-* Teacher assignments
-* Guardians
-* Attendance records
-* Assessment components
-* Scores
-* Student results
-* Positions
-* Notifications
-* Audit logs
+- One school
+- Academic session 2026/2027
+- First Term
+- At least 3 classes
+- At least 3 class arms
+- At least 50 students
+- At least 10 teachers
+- At least 10 subjects
+- Teacher assignments
+- Guardians
+- Attendance records
+- Assessment components
+- Scores
+- Student results
+- Positions
+- Notifications
+- Audit logs
 
 Use believable Nigerian names.
 
@@ -237,41 +237,41 @@ Examples:
 
 Students:
 
-* Ahmad Bello
-* Aisha Ibrahim
-* Musa Abdullahi
-* Fatima Usman
-* Maryam Ibrahim
-* Sani Mohammed
-* Hauwa Aliyu
+- Ahmad Bello
+- Aisha Ibrahim
+- Musa Abdullahi
+- Fatima Usman
+- Maryam Ibrahim
+- Sani Mohammed
+- Hauwa Aliyu
 
 Classes:
 
-* JSS 1A
-* JSS 1B
-* JSS 2A
-* JSS 2B
-* JSS 3A
-* SS 1 Science
-* SS 1 Arts
-* SS 1 Commercial
+- JSS 1A
+- JSS 1B
+- JSS 2A
+- JSS 2B
+- JSS 3A
+- SS 1 Science
+- SS 1 Arts
+- SS 1 Commercial
 
 Subjects:
 
-* Mathematics
-* English Language
-* Biology
-* Chemistry
-* Physics
-* Basic Science
-* Basic Technology
-* Computer Studies
-* Civic Education
-* Agricultural Science
-* Economics
-* Geography
-* Government
-* Literature in English
+- Mathematics
+- English Language
+- Biology
+- Chemistry
+- Physics
+- Basic Science
+- Basic Technology
+- Computer Studies
+- Civic Education
+- Agricultural Science
+- Economics
+- Geography
+- Government
+- Literature in English
 
 # 7. Demo authentication
 
@@ -400,13 +400,13 @@ Create a polished administrator dashboard.
 
 Top summary cards:
 
-* Total Students
-* Total Teachers
-* Total Classes
-* Present Today
-* Absent Today
-* Pending Scores
-* Results Pending Approval
+- Total Students
+- Total Teachers
+- Total Classes
+- Present Today
+- Absent Today
+- Pending Scores
+- Results Pending Approval
 
 Show:
 
@@ -433,11 +433,11 @@ Published
 
 Recent Activities:
 
-* Mathematics scores submitted for JSS 2A
-* Attendance marked for JSS 1A
-* Result approved for SS 1 Science
-* New student registered
-* Teacher assignment updated
+- Mathematics scores submitted for JSS 2A
+- Attendance marked for JSS 1A
+- Result approved for SS 1 Science
+- New student registered
+- Teacher assignment updated
 
 Use charts where they provide meaningful information.
 
@@ -447,17 +447,17 @@ Create a full Students page.
 
 Features:
 
-* Search students
-* Filter by class
-* Filter by gender
-* Filter by status
-* Sort columns
-* Pagination
-* Add student
-* Edit student
-* View student
-* Archive/withdraw student
-* Export mock CSV
+- Search students
+- Filter by class
+- Filter by gender
+- Filter by status
+- Sort columns
+- Pagination
+- Add student
+- Edit student
+- View student
+- Archive/withdraw student
+- Export mock CSV
 
 Table:
 
@@ -481,16 +481,16 @@ Guardians
 
 Student information:
 
-* Full name
-* Admission number
-* Date of birth
-* Gender
-* Class
-* Arm
-* Admission date
-* Status
-* Photo
-* Guardian information
+- Full name
+- Admission number
+- Date of birth
+- Gender
+- Class
+- Arm
+- Admission date
+- Status
+- Photo
+- Guardian information
 
 # 11. Guardian management
 
@@ -500,12 +500,12 @@ A guardian may have multiple children.
 
 Show:
 
-* Guardian name
-* Phone
-* Email
-* Relationship
-* Children
-* Notification preference
+- Guardian name
+- Phone
+- Email
+- Relationship
+- Children
+- Notification preference
 
 # 12. Classes management
 
@@ -518,18 +518,18 @@ Example:
 
 JSS 2
 
-* JSS 2A
-* JSS 2B
-* JSS 2C
+- JSS 2A
+- JSS 2B
+- JSS 2C
 
 Each class section should have:
 
-* Student count
-* Form Master
-* Subjects
-* Teachers
-* Attendance percentage
-* Result status
+- Student count
+- Form Master
+- Subjects
+- Teachers
+- Attendance percentage
+- Result status
 
 Class detail page:
 
@@ -545,22 +545,22 @@ Results
 
 Teachers page:
 
-* Teacher list
-* Search
-* Filter
-* Add teacher
-* Edit teacher
-* View profile
+- Teacher list
+- Search
+- Filter
+- Add teacher
+- Edit teacher
+- View profile
 
 Teacher profile:
 
-* Full name
-* Staff number
-* Qualification
-* Phone
-* Email
-* Assigned classes
-* Assigned subjects
+- Full name
+- Staff number
+- Qualification
+- Phone
+- Email
+- Assigned classes
+- Assigned subjects
 
 Create Teacher Assignments page.
 
@@ -575,19 +575,19 @@ First Term
 
 Subjects page:
 
-* Subject code
-* Subject name
-* Classes offered
-* Compulsory/optional
-* Counts toward overall result
-* Counts toward position
+- Subject code
+- Subject name
+- Classes offered
+- Compulsory/optional
+- Counts toward overall result
+- Counts toward position
 
 Subject detail:
 
-* Assigned teachers
-* Classes
-* Assessment scheme
-* Score submission progress
+- Assigned teachers
+- Classes
+- Assessment scheme
+- Score submission progress
 
 # 15. Academic session and term management
 
@@ -633,12 +633,12 @@ Total = 100
 
 The UI must allow:
 
-* Add component
-* Edit component
-* Delete component
-* Change maximum score
-* Change weight
-* Reorder components
+- Add component
+- Edit component
+- Delete component
+- Change maximum score
+- Change weight
+- Reorder components
 
 Show validation that total weight should equal 100%.
 
@@ -665,14 +665,14 @@ Student | CA 1 | CA 2 | Assignment | Exam | Total | Grade | Status
 
 Provide:
 
-* Bulk score entry
-* Keyboard-friendly navigation
-* Save Draft
-* Submit
-* Reset
-* Search student
-* Validation
-* Error indicators
+- Bulk score entry
+- Keyboard-friendly navigation
+- Save Draft
+- Submit
+- Reset
+- Search student
+- Validation
+- Error indicators
 
 Example:
 
@@ -723,20 +723,20 @@ For Examination Officer:
 
 Show:
 
-* Class
-* Subject
-* Teacher
-* Submission date
-* Number of students
-* Completion percentage
-* Status
+- Class
+- Subject
+- Teacher
+- Submission date
+- Number of students
+- Completion percentage
+- Status
 
 Allow:
 
-* Review
-* Approve/verify
-* Reject
-* Open score entry
+- Review
+- Approve/verify
+- Reject
+- Open score entry
 
 # 20. Attendance module
 
@@ -819,10 +819,10 @@ Add calendar/history view.
 
 Class attendance page should show:
 
-* Overall attendance percentage
-* Daily attendance
-* Students frequently absent
-* Attendance trend
+- Overall attendance percentage
+- Daily attendance
+- Students frequently absent
+- Attendance trend
 
 # 23. Attendance reports
 
@@ -846,17 +846,17 @@ Implement result calculations entirely on the frontend using mock services.
 
 For every student calculate:
 
-* Assessment totals
-* Subject total
-* Grade
-* Subject position
-* Overall total
-* Average
-* Overall position
-* Number of subjects
-* Passed subjects
-* Failed subjects
-* Attendance percentage
+- Assessment totals
+- Subject total
+- Grade
+- Subject position
+- Overall total
+- Average
+- Overall position
+- Number of subjects
+- Passed subjects
+- Failed subjects
+- Attendance percentage
 
 The calculation logic must be written in reusable TypeScript functions/services.
 
@@ -1011,11 +1011,11 @@ Grade/Remark
 
 Include:
 
-* Search
-* Filters
-* Pagination
-* Print
-* Export
+- Search
+- Filters
+- Pagination
+- Print
+- Export
 
 # 31. Result approval workflow
 
@@ -1047,8 +1047,8 @@ Create a frontend-only mock "Reopen Result" action for authorized roles.
 
 Require:
 
-* Confirmation
-* Reason
+- Confirmation
+- Reason
 
 Example:
 
@@ -1260,12 +1260,12 @@ Do not simply shrink desktop tables.
 
 For mobile:
 
-* Convert large tables into responsive cards or horizontally scrollable data tables
-* Make filters collapsible
-* Use bottom sheets/drawers where appropriate
-* Keep primary actions accessible
-* Make score entry usable on mobile
-* Make attendance marking especially mobile friendly
+- Convert large tables into responsive cards or horizontally scrollable data tables
+- Make filters collapsible
+- Use bottom sheets/drawers where appropriate
+- Keep primary actions accessible
+- Make score entry usable on mobile
+- Make attendance marking especially mobile friendly
 
 Teachers should realistically be able to mark attendance from an Android phone.
 
@@ -1273,13 +1273,13 @@ Teachers should realistically be able to mark attendance from an Android phone.
 
 Use:
 
-* Semantic HTML
-* Proper labels
-* Keyboard navigation
-* Focus states
-* Accessible modal dialogs
-* Adequate contrast
-* Screen-reader-friendly controls
+- Semantic HTML
+- Proper labels
+- Keyboard navigation
+- Focus states
+- Accessible modal dialogs
+- Adequate contrast
+- Screen-reader-friendly controls
 
 # 43. State management
 
@@ -1448,11 +1448,11 @@ Even though there is no real backend yet, design the frontend as though security
 
 Examples:
 
-* Hide unauthorized navigation
-* Disable unauthorized actions
-* Show role-specific screens
-* Do not expose admin-only controls to parent/student
-* Don't place fake secrets/API keys in the frontend
+- Hide unauthorized navigation
+- Disable unauthorized actions
+- Show role-specific screens
+- Do not expose admin-only controls to parent/student
+- Don't place fake secrets/API keys in the frontend
 
 Add comments where backend authorization will eventually be required.
 
@@ -1460,17 +1460,17 @@ Add comments where backend authorization will eventually be required.
 
 The code must:
 
-* Be TypeScript-first
-* Use reusable components
-* Avoid duplication
-* Avoid giant components
-* Use clean naming
-* Use proper folder structure
-* Keep business logic separate from presentation
-* Include comments only where useful
-* Avoid dead code
-* Avoid placeholder lorem ipsum
-* Avoid fake unfinished sections
+- Be TypeScript-first
+- Use reusable components
+- Avoid duplication
+- Avoid giant components
+- Use clean naming
+- Use proper folder structure
+- Keep business logic separate from presentation
+- Include comments only where useful
+- Avoid dead code
+- Avoid placeholder lorem ipsum
+- Avoid fake unfinished sections
 
 Do not create features that were not requested merely to make the application look larger.
 
@@ -1478,17 +1478,17 @@ Do not create features that were not requested merely to make the application lo
 
 Do NOT create:
 
-* Supabase database
-* Firebase backend
-* PostgreSQL connection
-* FastAPI backend
-* Express backend
-* Real authentication
-* Real email service
-* Real SMS service
-* Real WhatsApp API
-* Real payment integration
-* Server-side database calls
+- Supabase database
+- Firebase backend
+- PostgreSQL connection
+- FastAPI backend
+- Express backend
+- Real authentication
+- Real email service
+- Real SMS service
+- Real WhatsApp API
+- Real payment integration
+- Server-side database calls
 
 These will be integrated later.
 
@@ -1530,23 +1530,23 @@ Add frontend tests for critical calculations and workflows.
 
 At minimum test:
 
-* Score validation
-* Grade calculation
-* Subject total calculation
-* Average calculation
-* Competition ranking
-* Dense ranking
-* Missing score handling
-* Attendance percentage
-* Result status transitions
+- Score validation
+- Grade calculation
+- Subject total calculation
+- Average calculation
+- Competition ranking
+- Dense ranking
+- Missing score handling
+- Attendance percentage
+- Result status transitions
 
 Also verify that:
 
-* Invalid scores are rejected
-* Incomplete results are detected
-* Equal scores receive correct positions
-* Locked results cannot be edited
-* Role-based UI behaves correctly
+- Invalid scores are rejected
+- Incomplete results are detected
+- Equal scores receive correct positions
+- Locked results cannot be edited
+- Role-based UI behaves correctly
 
 # 54. Final quality requirement
 

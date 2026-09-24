@@ -23,8 +23,9 @@ import { cn } from "@/lib/utils";
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useAuth();
+  const { data: flags } = useLiveData(() => settingsService.getSettings().moduleFlags);
   if (!user) return null;
-  const groups = navForRole(user.role);
+  const groups = navForRole(user.role, flags);
   return (
     <nav className="space-y-5 px-3 pb-8">
       {groups.map((group) => (

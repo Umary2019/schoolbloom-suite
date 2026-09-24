@@ -12,24 +12,40 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShellRouteImport } from './routes/_shell'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as ShellAdmissionsRouteImport } from './routes/_shell.admissions'
+import { Route as ShellAnnouncementsRouteImport } from './routes/_shell.announcements'
 import { Route as ShellAssessmentsRouteImport } from './routes/_shell.assessments'
 import { Route as ShellAssignmentsRouteImport } from './routes/_shell.assignments'
 import { Route as ShellAuditLogsRouteImport } from './routes/_shell.audit-logs'
+import { Route as ShellCalendarRouteImport } from './routes/_shell.calendar'
 import { Route as ShellDashboardRouteImport } from './routes/_shell.dashboard'
+import { Route as ShellDisciplineRouteImport } from './routes/_shell.discipline'
+import { Route as ShellExamsRouteImport } from './routes/_shell.exams'
 import { Route as ShellGuardiansRouteImport } from './routes/_shell.guardians'
+import { Route as ShellHealthRouteImport } from './routes/_shell.health'
+import { Route as ShellHostelRouteImport } from './routes/_shell.hostel'
+import { Route as ShellImportRouteImport } from './routes/_shell.import'
+import { Route as ShellInventoryRouteImport } from './routes/_shell.inventory'
+import { Route as ShellLibraryRouteImport } from './routes/_shell.library'
+import { Route as ShellMessagesRouteImport } from './routes/_shell.messages'
 import { Route as ShellMyAttendanceRouteImport } from './routes/_shell.my-attendance'
 import { Route as ShellMyChildrenRouteImport } from './routes/_shell.my-children'
 import { Route as ShellMyResultsRouteImport } from './routes/_shell.my-results'
 import { Route as ShellNotificationsRouteImport } from './routes/_shell.notifications'
 import { Route as ShellProfileRouteImport } from './routes/_shell.profile'
+import { Route as ShellPromotionRouteImport } from './routes/_shell.promotion'
+import { Route as ShellReportsRouteImport } from './routes/_shell.reports'
 import { Route as ShellResultsRouteImport } from './routes/_shell.results'
 import { Route as ShellRolesRouteImport } from './routes/_shell.roles'
 import { Route as ShellScoreReviewRouteImport } from './routes/_shell.score-review'
 import { Route as ShellScoresRouteImport } from './routes/_shell.scores'
 import { Route as ShellSessionsRouteImport } from './routes/_shell.sessions'
 import { Route as ShellSettingsRouteImport } from './routes/_shell.settings'
+import { Route as ShellStaffRouteImport } from './routes/_shell.staff'
 import { Route as ShellSubjectsRouteImport } from './routes/_shell.subjects'
 import { Route as ShellTeachersRouteImport } from './routes/_shell.teachers'
+import { Route as ShellTimetableRouteImport } from './routes/_shell.timetable'
+import { Route as ShellTransportRouteImport } from './routes/_shell.transport'
 import { Route as ShellUsersRouteImport } from './routes/_shell.users'
 import { Route as ShellAttendanceIndexRouteImport } from './routes/_shell.attendance.index'
 import { Route as ShellAttendanceHistoryRouteImport } from './routes/_shell.attendance.history'
@@ -37,6 +53,10 @@ import { Route as ShellAttendancePeriodRouteImport } from './routes/_shell.atten
 import { Route as ShellAttendanceReportsRouteImport } from './routes/_shell.attendance.reports'
 import { Route as ShellClassesIndexRouteImport } from './routes/_shell.classes.index'
 import { Route as ShellClassesClassIdRouteImport } from './routes/_shell.classes.$classId'
+import { Route as ShellFinanceIndexRouteImport } from './routes/_shell.finance.index'
+import { Route as ShellFinanceFeesRouteImport } from './routes/_shell.finance.fees'
+import { Route as ShellFinanceInvoicesRouteImport } from './routes/_shell.finance.invoices'
+import { Route as ShellFinancePaymentsRouteImport } from './routes/_shell.finance.payments'
 import { Route as ShellReportCardsIndexRouteImport } from './routes/_shell.report-cards.index'
 import { Route as ShellReportCardsStudentIdRouteImport } from './routes/_shell.report-cards.$studentId'
 import { Route as ShellStudentsIndexRouteImport } from './routes/_shell.students.index'
@@ -56,6 +76,16 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShellAdmissionsRoute = ShellAdmissionsRouteImport.update({
+  id: '/admissions',
+  path: '/admissions',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellAnnouncementsRoute = ShellAnnouncementsRouteImport.update({
+  id: '/announcements',
+  path: '/announcements',
+  getParentRoute: () => ShellRoute,
+} as any)
 const ShellAssessmentsRoute = ShellAssessmentsRouteImport.update({
   id: '/assessments',
   path: '/assessments',
@@ -71,14 +101,59 @@ const ShellAuditLogsRoute = ShellAuditLogsRouteImport.update({
   path: '/audit-logs',
   getParentRoute: () => ShellRoute,
 } as any)
+const ShellCalendarRoute = ShellCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => ShellRoute,
+} as any)
 const ShellDashboardRoute = ShellDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => ShellRoute,
 } as any)
+const ShellDisciplineRoute = ShellDisciplineRouteImport.update({
+  id: '/discipline',
+  path: '/discipline',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellExamsRoute = ShellExamsRouteImport.update({
+  id: '/exams',
+  path: '/exams',
+  getParentRoute: () => ShellRoute,
+} as any)
 const ShellGuardiansRoute = ShellGuardiansRouteImport.update({
   id: '/guardians',
   path: '/guardians',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellHealthRoute = ShellHealthRouteImport.update({
+  id: '/health',
+  path: '/health',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellHostelRoute = ShellHostelRouteImport.update({
+  id: '/hostel',
+  path: '/hostel',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellImportRoute = ShellImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellInventoryRoute = ShellInventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellLibraryRoute = ShellLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellMessagesRoute = ShellMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => ShellRoute,
 } as any)
 const ShellMyAttendanceRoute = ShellMyAttendanceRouteImport.update({
@@ -104,6 +179,16 @@ const ShellNotificationsRoute = ShellNotificationsRouteImport.update({
 const ShellProfileRoute = ShellProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellPromotionRoute = ShellPromotionRouteImport.update({
+  id: '/promotion',
+  path: '/promotion',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellReportsRoute = ShellReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
   getParentRoute: () => ShellRoute,
 } as any)
 const ShellResultsRoute = ShellResultsRouteImport.update({
@@ -136,6 +221,11 @@ const ShellSettingsRoute = ShellSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => ShellRoute,
 } as any)
+const ShellStaffRoute = ShellStaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => ShellRoute,
+} as any)
 const ShellSubjectsRoute = ShellSubjectsRouteImport.update({
   id: '/subjects',
   path: '/subjects',
@@ -144,6 +234,16 @@ const ShellSubjectsRoute = ShellSubjectsRouteImport.update({
 const ShellTeachersRoute = ShellTeachersRouteImport.update({
   id: '/teachers',
   path: '/teachers',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellTimetableRoute = ShellTimetableRouteImport.update({
+  id: '/timetable',
+  path: '/timetable',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellTransportRoute = ShellTransportRouteImport.update({
+  id: '/transport',
+  path: '/transport',
   getParentRoute: () => ShellRoute,
 } as any)
 const ShellUsersRoute = ShellUsersRouteImport.update({
@@ -181,6 +281,26 @@ const ShellClassesClassIdRoute = ShellClassesClassIdRouteImport.update({
   path: '/classes/$classId',
   getParentRoute: () => ShellRoute,
 } as any)
+const ShellFinanceIndexRoute = ShellFinanceIndexRouteImport.update({
+  id: '/finance/',
+  path: '/finance/',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellFinanceFeesRoute = ShellFinanceFeesRouteImport.update({
+  id: '/finance/fees',
+  path: '/finance/fees',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellFinanceInvoicesRoute = ShellFinanceInvoicesRouteImport.update({
+  id: '/finance/invoices',
+  path: '/finance/invoices',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellFinancePaymentsRoute = ShellFinancePaymentsRouteImport.update({
+  id: '/finance/payments',
+  path: '/finance/payments',
+  getParentRoute: () => ShellRoute,
+} as any)
 const ShellReportCardsIndexRoute = ShellReportCardsIndexRouteImport.update({
   id: '/report-cards/',
   path: '/report-cards/',
@@ -206,66 +326,106 @@ const ShellStudentsStudentIdRoute = ShellStudentsStudentIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/admissions': typeof ShellAdmissionsRoute
+  '/announcements': typeof ShellAnnouncementsRoute
   '/assessments': typeof ShellAssessmentsRoute
   '/assignments': typeof ShellAssignmentsRoute
   '/audit-logs': typeof ShellAuditLogsRoute
+  '/calendar': typeof ShellCalendarRoute
   '/dashboard': typeof ShellDashboardRoute
+  '/discipline': typeof ShellDisciplineRoute
+  '/exams': typeof ShellExamsRoute
   '/guardians': typeof ShellGuardiansRoute
+  '/health': typeof ShellHealthRoute
+  '/hostel': typeof ShellHostelRoute
+  '/import': typeof ShellImportRoute
+  '/inventory': typeof ShellInventoryRoute
+  '/library': typeof ShellLibraryRoute
+  '/messages': typeof ShellMessagesRoute
   '/my-attendance': typeof ShellMyAttendanceRoute
   '/my-children': typeof ShellMyChildrenRoute
   '/my-results': typeof ShellMyResultsRoute
   '/notifications': typeof ShellNotificationsRoute
   '/profile': typeof ShellProfileRoute
+  '/promotion': typeof ShellPromotionRoute
+  '/reports': typeof ShellReportsRoute
   '/results': typeof ShellResultsRoute
   '/roles': typeof ShellRolesRoute
   '/score-review': typeof ShellScoreReviewRoute
   '/scores': typeof ShellScoresRoute
   '/sessions': typeof ShellSessionsRoute
   '/settings': typeof ShellSettingsRoute
+  '/staff': typeof ShellStaffRoute
   '/subjects': typeof ShellSubjectsRoute
   '/teachers': typeof ShellTeachersRoute
+  '/timetable': typeof ShellTimetableRoute
+  '/transport': typeof ShellTransportRoute
   '/users': typeof ShellUsersRoute
   '/attendance/history': typeof ShellAttendanceHistoryRoute
   '/attendance/period': typeof ShellAttendancePeriodRoute
   '/attendance/reports': typeof ShellAttendanceReportsRoute
   '/classes/$classId': typeof ShellClassesClassIdRoute
+  '/finance/fees': typeof ShellFinanceFeesRoute
+  '/finance/invoices': typeof ShellFinanceInvoicesRoute
+  '/finance/payments': typeof ShellFinancePaymentsRoute
   '/report-cards/$studentId': typeof ShellReportCardsStudentIdRoute
   '/students/$studentId': typeof ShellStudentsStudentIdRoute
   '/attendance/': typeof ShellAttendanceIndexRoute
   '/classes/': typeof ShellClassesIndexRoute
+  '/finance/': typeof ShellFinanceIndexRoute
   '/report-cards/': typeof ShellReportCardsIndexRoute
   '/students/': typeof ShellStudentsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/admissions': typeof ShellAdmissionsRoute
+  '/announcements': typeof ShellAnnouncementsRoute
   '/assessments': typeof ShellAssessmentsRoute
   '/assignments': typeof ShellAssignmentsRoute
   '/audit-logs': typeof ShellAuditLogsRoute
+  '/calendar': typeof ShellCalendarRoute
   '/dashboard': typeof ShellDashboardRoute
+  '/discipline': typeof ShellDisciplineRoute
+  '/exams': typeof ShellExamsRoute
   '/guardians': typeof ShellGuardiansRoute
+  '/health': typeof ShellHealthRoute
+  '/hostel': typeof ShellHostelRoute
+  '/import': typeof ShellImportRoute
+  '/inventory': typeof ShellInventoryRoute
+  '/library': typeof ShellLibraryRoute
+  '/messages': typeof ShellMessagesRoute
   '/my-attendance': typeof ShellMyAttendanceRoute
   '/my-children': typeof ShellMyChildrenRoute
   '/my-results': typeof ShellMyResultsRoute
   '/notifications': typeof ShellNotificationsRoute
   '/profile': typeof ShellProfileRoute
+  '/promotion': typeof ShellPromotionRoute
+  '/reports': typeof ShellReportsRoute
   '/results': typeof ShellResultsRoute
   '/roles': typeof ShellRolesRoute
   '/score-review': typeof ShellScoreReviewRoute
   '/scores': typeof ShellScoresRoute
   '/sessions': typeof ShellSessionsRoute
   '/settings': typeof ShellSettingsRoute
+  '/staff': typeof ShellStaffRoute
   '/subjects': typeof ShellSubjectsRoute
   '/teachers': typeof ShellTeachersRoute
+  '/timetable': typeof ShellTimetableRoute
+  '/transport': typeof ShellTransportRoute
   '/users': typeof ShellUsersRoute
   '/attendance/history': typeof ShellAttendanceHistoryRoute
   '/attendance/period': typeof ShellAttendancePeriodRoute
   '/attendance/reports': typeof ShellAttendanceReportsRoute
   '/classes/$classId': typeof ShellClassesClassIdRoute
+  '/finance/fees': typeof ShellFinanceFeesRoute
+  '/finance/invoices': typeof ShellFinanceInvoicesRoute
+  '/finance/payments': typeof ShellFinancePaymentsRoute
   '/report-cards/$studentId': typeof ShellReportCardsStudentIdRoute
   '/students/$studentId': typeof ShellStudentsStudentIdRoute
   '/attendance': typeof ShellAttendanceIndexRoute
   '/classes': typeof ShellClassesIndexRoute
+  '/finance': typeof ShellFinanceIndexRoute
   '/report-cards': typeof ShellReportCardsIndexRoute
   '/students': typeof ShellStudentsIndexRoute
 }
@@ -274,33 +434,53 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_shell': typeof ShellRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
+  '/_shell/admissions': typeof ShellAdmissionsRoute
+  '/_shell/announcements': typeof ShellAnnouncementsRoute
   '/_shell/assessments': typeof ShellAssessmentsRoute
   '/_shell/assignments': typeof ShellAssignmentsRoute
   '/_shell/audit-logs': typeof ShellAuditLogsRoute
+  '/_shell/calendar': typeof ShellCalendarRoute
   '/_shell/dashboard': typeof ShellDashboardRoute
+  '/_shell/discipline': typeof ShellDisciplineRoute
+  '/_shell/exams': typeof ShellExamsRoute
   '/_shell/guardians': typeof ShellGuardiansRoute
+  '/_shell/health': typeof ShellHealthRoute
+  '/_shell/hostel': typeof ShellHostelRoute
+  '/_shell/import': typeof ShellImportRoute
+  '/_shell/inventory': typeof ShellInventoryRoute
+  '/_shell/library': typeof ShellLibraryRoute
+  '/_shell/messages': typeof ShellMessagesRoute
   '/_shell/my-attendance': typeof ShellMyAttendanceRoute
   '/_shell/my-children': typeof ShellMyChildrenRoute
   '/_shell/my-results': typeof ShellMyResultsRoute
   '/_shell/notifications': typeof ShellNotificationsRoute
   '/_shell/profile': typeof ShellProfileRoute
+  '/_shell/promotion': typeof ShellPromotionRoute
+  '/_shell/reports': typeof ShellReportsRoute
   '/_shell/results': typeof ShellResultsRoute
   '/_shell/roles': typeof ShellRolesRoute
   '/_shell/score-review': typeof ShellScoreReviewRoute
   '/_shell/scores': typeof ShellScoresRoute
   '/_shell/sessions': typeof ShellSessionsRoute
   '/_shell/settings': typeof ShellSettingsRoute
+  '/_shell/staff': typeof ShellStaffRoute
   '/_shell/subjects': typeof ShellSubjectsRoute
   '/_shell/teachers': typeof ShellTeachersRoute
+  '/_shell/timetable': typeof ShellTimetableRoute
+  '/_shell/transport': typeof ShellTransportRoute
   '/_shell/users': typeof ShellUsersRoute
   '/_shell/attendance/history': typeof ShellAttendanceHistoryRoute
   '/_shell/attendance/period': typeof ShellAttendancePeriodRoute
   '/_shell/attendance/reports': typeof ShellAttendanceReportsRoute
   '/_shell/classes/$classId': typeof ShellClassesClassIdRoute
+  '/_shell/finance/fees': typeof ShellFinanceFeesRoute
+  '/_shell/finance/invoices': typeof ShellFinanceInvoicesRoute
+  '/_shell/finance/payments': typeof ShellFinancePaymentsRoute
   '/_shell/report-cards/$studentId': typeof ShellReportCardsStudentIdRoute
   '/_shell/students/$studentId': typeof ShellStudentsStudentIdRoute
   '/_shell/attendance/': typeof ShellAttendanceIndexRoute
   '/_shell/classes/': typeof ShellClassesIndexRoute
+  '/_shell/finance/': typeof ShellFinanceIndexRoute
   '/_shell/report-cards/': typeof ShellReportCardsIndexRoute
   '/_shell/students/': typeof ShellStudentsIndexRoute
 }
@@ -309,66 +489,106 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/forgot-password'
+    | '/admissions'
+    | '/announcements'
     | '/assessments'
     | '/assignments'
     | '/audit-logs'
+    | '/calendar'
     | '/dashboard'
+    | '/discipline'
+    | '/exams'
     | '/guardians'
+    | '/health'
+    | '/hostel'
+    | '/import'
+    | '/inventory'
+    | '/library'
+    | '/messages'
     | '/my-attendance'
     | '/my-children'
     | '/my-results'
     | '/notifications'
     | '/profile'
+    | '/promotion'
+    | '/reports'
     | '/results'
     | '/roles'
     | '/score-review'
     | '/scores'
     | '/sessions'
     | '/settings'
+    | '/staff'
     | '/subjects'
     | '/teachers'
+    | '/timetable'
+    | '/transport'
     | '/users'
     | '/attendance/history'
     | '/attendance/period'
     | '/attendance/reports'
     | '/classes/$classId'
+    | '/finance/fees'
+    | '/finance/invoices'
+    | '/finance/payments'
     | '/report-cards/$studentId'
     | '/students/$studentId'
     | '/attendance/'
     | '/classes/'
+    | '/finance/'
     | '/report-cards/'
     | '/students/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/forgot-password'
+    | '/admissions'
+    | '/announcements'
     | '/assessments'
     | '/assignments'
     | '/audit-logs'
+    | '/calendar'
     | '/dashboard'
+    | '/discipline'
+    | '/exams'
     | '/guardians'
+    | '/health'
+    | '/hostel'
+    | '/import'
+    | '/inventory'
+    | '/library'
+    | '/messages'
     | '/my-attendance'
     | '/my-children'
     | '/my-results'
     | '/notifications'
     | '/profile'
+    | '/promotion'
+    | '/reports'
     | '/results'
     | '/roles'
     | '/score-review'
     | '/scores'
     | '/sessions'
     | '/settings'
+    | '/staff'
     | '/subjects'
     | '/teachers'
+    | '/timetable'
+    | '/transport'
     | '/users'
     | '/attendance/history'
     | '/attendance/period'
     | '/attendance/reports'
     | '/classes/$classId'
+    | '/finance/fees'
+    | '/finance/invoices'
+    | '/finance/payments'
     | '/report-cards/$studentId'
     | '/students/$studentId'
     | '/attendance'
     | '/classes'
+    | '/finance'
     | '/report-cards'
     | '/students'
   id:
@@ -376,33 +596,53 @@ export interface FileRouteTypes {
     | '/'
     | '/_shell'
     | '/forgot-password'
+    | '/_shell/admissions'
+    | '/_shell/announcements'
     | '/_shell/assessments'
     | '/_shell/assignments'
     | '/_shell/audit-logs'
+    | '/_shell/calendar'
     | '/_shell/dashboard'
+    | '/_shell/discipline'
+    | '/_shell/exams'
     | '/_shell/guardians'
+    | '/_shell/health'
+    | '/_shell/hostel'
+    | '/_shell/import'
+    | '/_shell/inventory'
+    | '/_shell/library'
+    | '/_shell/messages'
     | '/_shell/my-attendance'
     | '/_shell/my-children'
     | '/_shell/my-results'
     | '/_shell/notifications'
     | '/_shell/profile'
+    | '/_shell/promotion'
+    | '/_shell/reports'
     | '/_shell/results'
     | '/_shell/roles'
     | '/_shell/score-review'
     | '/_shell/scores'
     | '/_shell/sessions'
     | '/_shell/settings'
+    | '/_shell/staff'
     | '/_shell/subjects'
     | '/_shell/teachers'
+    | '/_shell/timetable'
+    | '/_shell/transport'
     | '/_shell/users'
     | '/_shell/attendance/history'
     | '/_shell/attendance/period'
     | '/_shell/attendance/reports'
     | '/_shell/classes/$classId'
+    | '/_shell/finance/fees'
+    | '/_shell/finance/invoices'
+    | '/_shell/finance/payments'
     | '/_shell/report-cards/$studentId'
     | '/_shell/students/$studentId'
     | '/_shell/attendance/'
     | '/_shell/classes/'
+    | '/_shell/finance/'
     | '/_shell/report-cards/'
     | '/_shell/students/'
   fileRoutesById: FileRoutesById
@@ -436,6 +676,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_shell/admissions': {
+      id: '/_shell/admissions'
+      path: '/admissions'
+      fullPath: '/admissions'
+      preLoaderRoute: typeof ShellAdmissionsRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/announcements': {
+      id: '/_shell/announcements'
+      path: '/announcements'
+      fullPath: '/announcements'
+      preLoaderRoute: typeof ShellAnnouncementsRouteImport
+      parentRoute: typeof ShellRoute
+    }
     '/_shell/assessments': {
       id: '/_shell/assessments'
       path: '/assessments'
@@ -457,6 +711,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellAuditLogsRouteImport
       parentRoute: typeof ShellRoute
     }
+    '/_shell/calendar': {
+      id: '/_shell/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof ShellCalendarRouteImport
+      parentRoute: typeof ShellRoute
+    }
     '/_shell/dashboard': {
       id: '/_shell/dashboard'
       path: '/dashboard'
@@ -464,11 +725,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellDashboardRouteImport
       parentRoute: typeof ShellRoute
     }
+    '/_shell/discipline': {
+      id: '/_shell/discipline'
+      path: '/discipline'
+      fullPath: '/discipline'
+      preLoaderRoute: typeof ShellDisciplineRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/exams': {
+      id: '/_shell/exams'
+      path: '/exams'
+      fullPath: '/exams'
+      preLoaderRoute: typeof ShellExamsRouteImport
+      parentRoute: typeof ShellRoute
+    }
     '/_shell/guardians': {
       id: '/_shell/guardians'
       path: '/guardians'
       fullPath: '/guardians'
       preLoaderRoute: typeof ShellGuardiansRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/health': {
+      id: '/_shell/health'
+      path: '/health'
+      fullPath: '/health'
+      preLoaderRoute: typeof ShellHealthRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/hostel': {
+      id: '/_shell/hostel'
+      path: '/hostel'
+      fullPath: '/hostel'
+      preLoaderRoute: typeof ShellHostelRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/import': {
+      id: '/_shell/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof ShellImportRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/inventory': {
+      id: '/_shell/inventory'
+      path: '/inventory'
+      fullPath: '/inventory'
+      preLoaderRoute: typeof ShellInventoryRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/library': {
+      id: '/_shell/library'
+      path: '/library'
+      fullPath: '/library'
+      preLoaderRoute: typeof ShellLibraryRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/messages': {
+      id: '/_shell/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof ShellMessagesRouteImport
       parentRoute: typeof ShellRoute
     }
     '/_shell/my-attendance': {
@@ -504,6 +821,20 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ShellProfileRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/promotion': {
+      id: '/_shell/promotion'
+      path: '/promotion'
+      fullPath: '/promotion'
+      preLoaderRoute: typeof ShellPromotionRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/reports': {
+      id: '/_shell/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ShellReportsRouteImport
       parentRoute: typeof ShellRoute
     }
     '/_shell/results': {
@@ -548,6 +879,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellSettingsRouteImport
       parentRoute: typeof ShellRoute
     }
+    '/_shell/staff': {
+      id: '/_shell/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof ShellStaffRouteImport
+      parentRoute: typeof ShellRoute
+    }
     '/_shell/subjects': {
       id: '/_shell/subjects'
       path: '/subjects'
@@ -560,6 +898,20 @@ declare module '@tanstack/react-router' {
       path: '/teachers'
       fullPath: '/teachers'
       preLoaderRoute: typeof ShellTeachersRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/timetable': {
+      id: '/_shell/timetable'
+      path: '/timetable'
+      fullPath: '/timetable'
+      preLoaderRoute: typeof ShellTimetableRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/transport': {
+      id: '/_shell/transport'
+      path: '/transport'
+      fullPath: '/transport'
+      preLoaderRoute: typeof ShellTransportRouteImport
       parentRoute: typeof ShellRoute
     }
     '/_shell/users': {
@@ -611,6 +963,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellClassesClassIdRouteImport
       parentRoute: typeof ShellRoute
     }
+    '/_shell/finance/': {
+      id: '/_shell/finance/'
+      path: '/finance'
+      fullPath: '/finance/'
+      preLoaderRoute: typeof ShellFinanceIndexRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/finance/fees': {
+      id: '/_shell/finance/fees'
+      path: '/finance/fees'
+      fullPath: '/finance/fees'
+      preLoaderRoute: typeof ShellFinanceFeesRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/finance/invoices': {
+      id: '/_shell/finance/invoices'
+      path: '/finance/invoices'
+      fullPath: '/finance/invoices'
+      preLoaderRoute: typeof ShellFinanceInvoicesRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/finance/payments': {
+      id: '/_shell/finance/payments'
+      path: '/finance/payments'
+      fullPath: '/finance/payments'
+      preLoaderRoute: typeof ShellFinancePaymentsRouteImport
+      parentRoute: typeof ShellRoute
+    }
     '/_shell/report-cards/': {
       id: '/_shell/report-cards/'
       path: '/report-cards'
@@ -643,65 +1023,105 @@ declare module '@tanstack/react-router' {
 }
 
 interface ShellRouteChildren {
+  ShellAdmissionsRoute: typeof ShellAdmissionsRoute
+  ShellAnnouncementsRoute: typeof ShellAnnouncementsRoute
   ShellAssessmentsRoute: typeof ShellAssessmentsRoute
   ShellAssignmentsRoute: typeof ShellAssignmentsRoute
   ShellAuditLogsRoute: typeof ShellAuditLogsRoute
+  ShellCalendarRoute: typeof ShellCalendarRoute
   ShellDashboardRoute: typeof ShellDashboardRoute
+  ShellDisciplineRoute: typeof ShellDisciplineRoute
+  ShellExamsRoute: typeof ShellExamsRoute
   ShellGuardiansRoute: typeof ShellGuardiansRoute
+  ShellHealthRoute: typeof ShellHealthRoute
+  ShellHostelRoute: typeof ShellHostelRoute
+  ShellImportRoute: typeof ShellImportRoute
+  ShellInventoryRoute: typeof ShellInventoryRoute
+  ShellLibraryRoute: typeof ShellLibraryRoute
+  ShellMessagesRoute: typeof ShellMessagesRoute
   ShellMyAttendanceRoute: typeof ShellMyAttendanceRoute
   ShellMyChildrenRoute: typeof ShellMyChildrenRoute
   ShellMyResultsRoute: typeof ShellMyResultsRoute
   ShellNotificationsRoute: typeof ShellNotificationsRoute
   ShellProfileRoute: typeof ShellProfileRoute
+  ShellPromotionRoute: typeof ShellPromotionRoute
+  ShellReportsRoute: typeof ShellReportsRoute
   ShellResultsRoute: typeof ShellResultsRoute
   ShellRolesRoute: typeof ShellRolesRoute
   ShellScoreReviewRoute: typeof ShellScoreReviewRoute
   ShellScoresRoute: typeof ShellScoresRoute
   ShellSessionsRoute: typeof ShellSessionsRoute
   ShellSettingsRoute: typeof ShellSettingsRoute
+  ShellStaffRoute: typeof ShellStaffRoute
   ShellSubjectsRoute: typeof ShellSubjectsRoute
   ShellTeachersRoute: typeof ShellTeachersRoute
+  ShellTimetableRoute: typeof ShellTimetableRoute
+  ShellTransportRoute: typeof ShellTransportRoute
   ShellUsersRoute: typeof ShellUsersRoute
   ShellAttendanceHistoryRoute: typeof ShellAttendanceHistoryRoute
   ShellAttendancePeriodRoute: typeof ShellAttendancePeriodRoute
   ShellAttendanceReportsRoute: typeof ShellAttendanceReportsRoute
   ShellClassesClassIdRoute: typeof ShellClassesClassIdRoute
+  ShellFinanceFeesRoute: typeof ShellFinanceFeesRoute
+  ShellFinanceInvoicesRoute: typeof ShellFinanceInvoicesRoute
+  ShellFinancePaymentsRoute: typeof ShellFinancePaymentsRoute
   ShellReportCardsStudentIdRoute: typeof ShellReportCardsStudentIdRoute
   ShellStudentsStudentIdRoute: typeof ShellStudentsStudentIdRoute
   ShellAttendanceIndexRoute: typeof ShellAttendanceIndexRoute
   ShellClassesIndexRoute: typeof ShellClassesIndexRoute
+  ShellFinanceIndexRoute: typeof ShellFinanceIndexRoute
   ShellReportCardsIndexRoute: typeof ShellReportCardsIndexRoute
   ShellStudentsIndexRoute: typeof ShellStudentsIndexRoute
 }
 
 const ShellRouteChildren: ShellRouteChildren = {
+  ShellAdmissionsRoute: ShellAdmissionsRoute,
+  ShellAnnouncementsRoute: ShellAnnouncementsRoute,
   ShellAssessmentsRoute: ShellAssessmentsRoute,
   ShellAssignmentsRoute: ShellAssignmentsRoute,
   ShellAuditLogsRoute: ShellAuditLogsRoute,
+  ShellCalendarRoute: ShellCalendarRoute,
   ShellDashboardRoute: ShellDashboardRoute,
+  ShellDisciplineRoute: ShellDisciplineRoute,
+  ShellExamsRoute: ShellExamsRoute,
   ShellGuardiansRoute: ShellGuardiansRoute,
+  ShellHealthRoute: ShellHealthRoute,
+  ShellHostelRoute: ShellHostelRoute,
+  ShellImportRoute: ShellImportRoute,
+  ShellInventoryRoute: ShellInventoryRoute,
+  ShellLibraryRoute: ShellLibraryRoute,
+  ShellMessagesRoute: ShellMessagesRoute,
   ShellMyAttendanceRoute: ShellMyAttendanceRoute,
   ShellMyChildrenRoute: ShellMyChildrenRoute,
   ShellMyResultsRoute: ShellMyResultsRoute,
   ShellNotificationsRoute: ShellNotificationsRoute,
   ShellProfileRoute: ShellProfileRoute,
+  ShellPromotionRoute: ShellPromotionRoute,
+  ShellReportsRoute: ShellReportsRoute,
   ShellResultsRoute: ShellResultsRoute,
   ShellRolesRoute: ShellRolesRoute,
   ShellScoreReviewRoute: ShellScoreReviewRoute,
   ShellScoresRoute: ShellScoresRoute,
   ShellSessionsRoute: ShellSessionsRoute,
   ShellSettingsRoute: ShellSettingsRoute,
+  ShellStaffRoute: ShellStaffRoute,
   ShellSubjectsRoute: ShellSubjectsRoute,
   ShellTeachersRoute: ShellTeachersRoute,
+  ShellTimetableRoute: ShellTimetableRoute,
+  ShellTransportRoute: ShellTransportRoute,
   ShellUsersRoute: ShellUsersRoute,
   ShellAttendanceHistoryRoute: ShellAttendanceHistoryRoute,
   ShellAttendancePeriodRoute: ShellAttendancePeriodRoute,
   ShellAttendanceReportsRoute: ShellAttendanceReportsRoute,
   ShellClassesClassIdRoute: ShellClassesClassIdRoute,
+  ShellFinanceFeesRoute: ShellFinanceFeesRoute,
+  ShellFinanceInvoicesRoute: ShellFinanceInvoicesRoute,
+  ShellFinancePaymentsRoute: ShellFinancePaymentsRoute,
   ShellReportCardsStudentIdRoute: ShellReportCardsStudentIdRoute,
   ShellStudentsStudentIdRoute: ShellStudentsStudentIdRoute,
   ShellAttendanceIndexRoute: ShellAttendanceIndexRoute,
   ShellClassesIndexRoute: ShellClassesIndexRoute,
+  ShellFinanceIndexRoute: ShellFinanceIndexRoute,
   ShellReportCardsIndexRoute: ShellReportCardsIndexRoute,
   ShellStudentsIndexRoute: ShellStudentsIndexRoute,
 }

@@ -5,21 +5,35 @@
 import type { Database } from "@/types";
 import { buildSeed } from "@/mock/seed";
 
-const STORAGE_KEY = "giss-sms-db-v1";
+const STORAGE_KEY = "giss-sms-db-v2";
 
 let cache: Database | null = null;
 let version = 0;
 const listeners = new Set<() => void>();
 
 function load(): Database {
-  if (typeof window === "undefined") return buildSeed();
+  const seed = buildSeed();
+  if (typeof window === "undefined") return seed;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as Database;
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<Database>;
+      return {
+        ...seed,
+        ...parsed,
+        settings: {
+          ...seed.settings,
+          ...(parsed.settings ?? {}),
+          moduleFlags: {
+            ...seed.settings.moduleFlags,
+            ...(parsed.settings?.moduleFlags ?? {}),
+          },
+        },
+      };
+    }
   } catch {
     /* corrupted demo data — fall back to a fresh seed */
   }
-  const seed = buildSeed();
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
   } catch {

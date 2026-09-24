@@ -1,20 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Save } from "lucide-react";
+import { RotateCcw, Save, ShieldAlert, ToggleLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useLiveData } from "@/hooks/useLiveData";
 import { settingsService, sessionService } from "@/services/schoolService";
 import { auditService } from "@/services/auditService";
 import { PageHeader } from "@/components/app/PageHeader";
-import { SelectField } from "@/components/app/kit";
+import { ConfirmDialog, SelectField } from "@/components/app/kit";
 import { TableSkeleton } from "@/components/app/states";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { GradeBand, RankingMethod } from "@/types";
+import { resetDb } from "@/lib/db";
+import type { GradeBand, ModuleFlags, RankingMethod } from "@/types";
 
 export const Route = createFileRoute("/_shell/settings")({
   head: () => ({ meta: [{ title: "School Settings — GISS Portal" }] }),
@@ -96,10 +98,12 @@ function SchoolSettingsPage() {
         <TableSkeleton />
       ) : (
         <Tabs defaultValue="info" className="space-y-4">
-          <TabsList className="grid w-full max-w-md grid-cols-3">
-            <TabsTrigger value="info">Institution Profile</TabsTrigger>
-            <TabsTrigger value="academic">Grading & Ranking</TabsTrigger>
-            <TabsTrigger value="calendar">Session & Term</TabsTrigger>
+          <TabsList className="grid w-full max-w-2xl grid-cols-5">
+            <TabsTrigger value="info">Profile</TabsTrigger>
+            <TabsTrigger value="academic">Grading</TabsTrigger>
+            <TabsTrigger value="calendar">Calendar</TabsTrigger>
+            <TabsTrigger value="modules">Modules</TabsTrigger>
+            <TabsTrigger value="demo">Demo Data</TabsTrigger>
           </TabsList>
 
           <TabsContent value="info">
@@ -296,6 +300,127 @@ function SchoolSettingsPage() {
                 <div className="flex justify-end pt-4 border-t">
                   <Button onClick={handleSaveAcademic} disabled={busy}>
                     <Save className="mr-1.5 size-4" /> Update Active Calendar
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="modules">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base">System Module Feature Flags</CardTitle>
+                <CardDescription>
+                  Enable or disable specialized school modules. Disabled modules are hidden from
+                  navigation.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {(
+                    [
+                      { key: "admissions", label: "Admissions & Applications" },
+                      { key: "promotion", label: "Promotion Management" },
+                      { key: "timetable", label: "Timetable Scheduling" },
+                      { key: "exams", label: "Examinations & Seating" },
+                      { key: "calendar", label: "Academic Calendar" },
+                      { key: "announcements", label: "Notice Board & Bulletins" },
+                      { key: "messages", label: "SMS & Email Broadcasts" },
+                      { key: "discipline", label: "Student Conduct & Discipline" },
+                      { key: "health", label: "Health Registry & Sick Bay" },
+                      { key: "library", label: "Library Management" },
+                      { key: "inventory", label: "Inventory & Assets" },
+                      { key: "transport", label: "Transport & Bus Routes" },
+                      { key: "hostel", label: "Hostel & Boarding" },
+                      { key: "finance", label: "Finance & Bursary" },
+                      { key: "staff", label: "Staff Directory" },
+                      { key: "reports", label: "Central Reports & Analytics" },
+                      { key: "import", label: "Bulk CSV Data Import" },
+                    ] as { key: keyof ModuleFlags; label: string }[]
+                  ).map((m) => {
+                    const currentFlags = settingsForm.moduleFlags ?? {};
+                    const isEnabled = currentFlags[m.key] ?? true;
+                    return (
+                      <div
+                        key={m.key}
+                        className="flex items-center justify-between rounded-lg border p-3 hover:bg-muted/30"
+                      >
+                        <Label
+                          htmlFor={`flag-${m.key}`}
+                          className="text-xs font-medium cursor-pointer"
+                        >
+                          {m.label}
+                        </Label>
+                        <Switch
+                          id={`flag-${m.key}`}
+                          checked={isEnabled}
+                          onCheckedChange={(c) => {
+                            setSettingsForm({
+                              ...settingsForm,
+                              moduleFlags: {
+                                ...settingsForm.moduleFlags,
+                                [m.key]: c,
+                              },
+                            });
+                          }}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="flex justify-end pt-4 border-t">
+                  <Button onClick={handleSaveAcademic} disabled={busy}>
+                    <Save className="mr-1.5 size-4" /> Save Module Flags
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="demo">
+            <Card className="border-amber-200 bg-amber-50/20">
+              <CardHeader>
+                <CardTitle className="text-base text-amber-900">Demo Data Environment</CardTitle>
+                <CardDescription>
+                  GISS portal runs entirely on deterministic client-side mock storage. You can
+                  restore default seed data at any time.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="rounded-md border bg-card p-4 space-y-2 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Storage Engine:</span>
+                    <span className="font-mono font-semibold">
+                      Browser LocalStorage (giss-sms-db-v2)
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Active Term:</span>
+                    <span className="font-semibold">2026/2027 Academic Session (First Term)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">State Reactivity:</span>
+                    <span className="text-emerald-700 font-semibold">Active & Live Subscribed</span>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <Button
+                    variant="destructive"
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "Are you sure you want to reset all data back to original seed defaults? All custom additions will be reverted.",
+                        )
+                      ) {
+                        resetDb();
+                        toast.success("Database restored to fresh demo seed");
+                        window.location.reload();
+                      }
+                    }}
+                  >
+                    <RotateCcw className="mr-1.5 size-4" /> Reset All Demo Data to Seed Defaults
                   </Button>
                 </div>
               </CardContent>

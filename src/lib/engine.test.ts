@@ -4,7 +4,12 @@ import {
   attendancePercentage,
   averageOf,
   buildSubjectResult,
+  calculateInvoiceBalance,
+  canAssignTransport,
+  canBorrowBook,
   canTransition,
+  checkExamClash,
+  checkTimetableClash,
   completionPercentage,
   DEFAULT_GRADE_BANDS,
   gradeFor,
@@ -168,4 +173,185 @@ test("Result Workflow & Lock State Transitions", () => {
   assert.strictEqual(isResultEditable("calculated"), true);
   assert.strictEqual(isResultEditable("published"), false);
   assert.strictEqual(isResultEditable("locked"), false);
+});
+
+test("Timetable Collision Detection", () => {
+  const slot1 = {
+    dayOfWeek: "Monday",
+    period: 1,
+    teacherId: "teacher-1",
+    room: "Room 101",
+    classSectionId: "sec-jss1-a",
+  };
+
+  // Different day: no clash
+  assert.deepStrictEqual(
+    checkTimetableClash(slot1, {
+      ...slot1,
+      dayOfWeek: "Tuesday",
+    }),
+    { clash: false },
+  );
+
+  // Different period: no clash
+  assert.deepStrictEqual(
+    checkTimetableClash(slot1, {
+      ...slot1,
+      period: 2,
+    }),
+    { clash: false },
+  );
+
+  // Same day and period, same teacher: teacher clash
+  assert.deepStrictEqual(
+    checkTimetableClash(slot1, {
+      dayOfWeek: "Monday",
+      period: 1,
+      teacherId: "teacher-1",
+      room: "Room 102",
+      classSectionId: "sec-jss1-b",
+    }),
+    { clash: true, reason: "teacher" },
+  );
+
+  // Same day and period, different teacher, same room (case-insensitive): room clash
+  assert.deepStrictEqual(
+    checkTimetableClash(slot1, {
+      dayOfWeek: "Monday",
+      period: 1,
+      teacherId: "teacher-2",
+      room: "room 101 ",
+      classSectionId: "sec-jss1-b",
+    }),
+    { clash: true, reason: "room" },
+  );
+
+  // Same day and period, different teacher, different room, same section: section clash
+  assert.deepStrictEqual(
+    checkTimetableClash(slot1, {
+      dayOfWeek: "Monday",
+      period: 1,
+      teacherId: "teacher-2",
+      room: "Room 202",
+      classSectionId: "sec-jss1-a",
+    }),
+    { clash: true, reason: "section" },
+  );
+
+  // No conflict
+  assert.deepStrictEqual(
+    checkTimetableClash(slot1, {
+      dayOfWeek: "Monday",
+      period: 1,
+      teacherId: "teacher-2",
+      room: "Room 202",
+      classSectionId: "sec-jss1-b",
+    }),
+    { clash: false },
+  );
+});
+
+test("Exam Schedule Collision Detection", () => {
+  const exam1 = {
+    examDate: "2026-07-15",
+    startTime: "09:00",
+    endTime: "11:00",
+    hall: "Assembly Hall",
+    invigilatorTeacherId: "teacher-1",
+  };
+
+  // Different date: no clash
+  assert.deepStrictEqual(
+    checkExamClash(exam1, {
+      ...exam1,
+      examDate: "2026-07-16",
+    }),
+    { clash: false },
+  );
+
+  // Non-overlapping time slot: no clash
+  assert.deepStrictEqual(
+    checkExamClash(exam1, {
+      ...exam1,
+      startTime: "11:00",
+      endTime: "13:00",
+    }),
+    { clash: false },
+  );
+
+  // Overlapping time slot with same invigilator: invigilator clash
+  assert.deepStrictEqual(
+    checkExamClash(exam1, {
+      examDate: "2026-07-15",
+      startTime: "10:00",
+      endTime: "12:00",
+      hall: "Science Lab",
+      invigilatorTeacherId: "teacher-1",
+    }),
+    { clash: true, reason: "invigilator" },
+  );
+
+  // Overlapping time slot with same hall (case-insensitive): hall clash
+  assert.deepStrictEqual(
+    checkExamClash(exam1, {
+      examDate: "2026-07-15",
+      startTime: "10:30",
+      endTime: "11:30",
+      hall: "assembly hall",
+      invigilatorTeacherId: "teacher-2",
+    }),
+    { clash: true, reason: "hall" },
+  );
+
+  // Overlapping time slot, different invigilator & hall: no clash
+  assert.deepStrictEqual(
+    checkExamClash(exam1, {
+      examDate: "2026-07-15",
+      startTime: "10:00",
+      endTime: "12:00",
+      hall: "Library Hall",
+      invigilatorTeacherId: "teacher-2",
+    }),
+    { clash: false },
+  );
+});
+
+test("Invoice Balance & Status Calculations", () => {
+  // Completely unpaid
+  assert.deepStrictEqual(calculateInvoiceBalance(50000, 0), {
+    balance: 50000,
+    status: "unpaid",
+  });
+
+  // Partially paid
+  assert.deepStrictEqual(calculateInvoiceBalance(50000, 20000), {
+    balance: 30000,
+    status: "partial",
+  });
+
+  // Fully paid
+  assert.deepStrictEqual(calculateInvoiceBalance(50000, 50000), {
+    balance: 0,
+    status: "paid",
+  });
+
+  // Overpaid handles gracefully without negative balance
+  assert.deepStrictEqual(calculateInvoiceBalance(50000, 60000), {
+    balance: 0,
+    status: "paid",
+  });
+});
+
+test("Library Borrowing Eligibility", () => {
+  assert.strictEqual(canBorrowBook(5), true);
+  assert.strictEqual(canBorrowBook(1), true);
+  assert.strictEqual(canBorrowBook(0), false);
+  assert.strictEqual(canBorrowBook(-1), false);
+});
+
+test("Transport Capacity Check", () => {
+  assert.strictEqual(canAssignTransport(30, 35), true);
+  assert.strictEqual(canAssignTransport(34, 35), true);
+  assert.strictEqual(canAssignTransport(35, 35), false);
+  assert.strictEqual(canAssignTransport(36, 35), false);
 });

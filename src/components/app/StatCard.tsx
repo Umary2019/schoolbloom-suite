@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { isValidElement } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -5,13 +7,20 @@ export function StatCard({
   label,
   value,
   hint,
-  icon: Icon,
+  icon,
 }: {
   label: string;
   value: string | number;
   hint?: string;
-  icon?: LucideIcon;
+  icon?: LucideIcon | ReactNode;
 }) {
+  const renderIcon = () => {
+    if (!icon) return null;
+    if (isValidElement(icon)) return icon;
+    const IconComponent = icon as LucideIcon;
+    return <IconComponent className="size-5" aria-hidden />;
+  };
+
   return (
     <Card>
       <CardContent className="flex items-start justify-between gap-3 pt-6">
@@ -20,10 +29,8 @@ export function StatCard({
           <p className="mt-1 text-2xl font-semibold tracking-tight">{value}</p>
           {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
         </div>
-        {Icon ? (
-          <span className="rounded-md bg-primary/10 p-2 text-primary">
-            <Icon className="size-5" aria-hidden />
-          </span>
+        {icon ? (
+          <span className="rounded-md bg-primary/10 p-2 text-primary">{renderIcon()}</span>
         ) : null}
       </CardContent>
     </Card>
