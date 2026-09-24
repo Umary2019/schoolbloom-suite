@@ -1,13 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { GraduationCap, Loader2 } from "lucide-react";
+import { CheckCircle2, GraduationCap, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { DEMO_PASSWORD } from "@/services/authService";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/app/states";
 
 export const Route = createFileRoute("/")({
@@ -30,15 +32,17 @@ export const Route = createFileRoute("/")({
 });
 
 const DEMO_ACCOUNTS = [
-  { email: "admin@school.demo", label: "Administrator" },
+  { email: "admin@school.demo", label: "Admin (GISS)" },
   { email: "principal@school.demo", label: "Principal" },
-  { email: "exam@school.demo", label: "Examination Officer" },
-  { email: "bursar@school.demo", label: "Accountant / Bursar" },
-  { email: "teacher@school.demo", label: "Teacher" },
+  { email: "exam@school.demo", label: "Exam Officer" },
+  { email: "bursar@school.demo", label: "Accountant" },
+  { email: "teacher@school.demo", label: "Teacher (Math)" },
+  { email: "teacher.b@school.demo", label: "Teacher (English)" },
   { email: "formmaster@school.demo", label: "Form Master" },
   { email: "librarian@school.demo", label: "Librarian" },
   { email: "parent@school.demo", label: "Parent" },
   { email: "student@school.demo", label: "Student" },
+  { email: "schoolb.user@school.demo", label: "School B (Kaduna Academy)" },
 ];
 
 function LoginPage() {
@@ -48,9 +52,12 @@ function LoginPage() {
   const [password, setPassword] = useState(DEMO_PASSWORD);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const supabaseConnected = isSupabaseConfigured();
 
   useEffect(() => {
-    if (ready && user) navigate({ to: "/dashboard", replace: true });
+    if (ready && user && user.status === "active") {
+      navigate({ to: "/dashboard", replace: true });
+    }
   }, [ready, user, navigate]);
 
   async function onSubmit(e: React.FormEvent) {
@@ -59,6 +66,22 @@ function LoginPage() {
     setPending(true);
     try {
       const u = await login(email, password);
+      toast.success(`Welcome back, ${u.name}`);
+      navigate({ to: "/dashboard", replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to sign in.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  async function quickSignIn(accountEmail: string) {
+    setEmail(accountEmail);
+    setPassword(DEMO_PASSWORD);
+    setError(null);
+    setPending(true);
+    try {
+      const u = await login(accountEmail, DEMO_PASSWORD);
       toast.success(`Welcome back, ${u.name}`);
       navigate({ to: "/dashboard", replace: true });
     } catch (err) {
@@ -86,9 +109,16 @@ function LoginPage() {
             and publish report cards for the 2026/2027 academic session.
           </p>
         </div>
-        <p className="text-xs text-sidebar-foreground/50">
-          Demonstration environment — data is stored in this browser only.
-        </p>
+        <div className="flex items-center gap-2 text-xs text-sidebar-foreground/70">
+          {supabaseConnected ? (
+            <>
+              <CheckCircle2 className="size-3.5 text-emerald-400" />
+              <span>Connected to Supabase Cloud · Real JWT Authentication & RLS</span>
+            </>
+          ) : (
+            <span>Offline developer preview environment</span>
+          )}
+        </div>
       </div>
 
       <div className="flex items-center justify-center p-6">
@@ -103,9 +133,22 @@ function LoginPage() {
           </div>
 
           <Card>
-            <CardHeader>
-              <CardTitle>Sign in</CardTitle>
-              <CardDescription>Use one of the demo accounts below.</CardDescription>
+            <CardHeader className="space-y-1">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-xl">Sign in</CardTitle>
+                {supabaseConnected ? (
+                  <Badge
+                    variant="outline"
+                    className="border-emerald-500/40 text-emerald-600 dark:text-emerald-400 gap-1 text-[11px]"
+                  >
+                    <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Supabase Live
+                  </Badge>
+                ) : null}
+              </div>
+              <CardDescription>
+                Enter your account credentials or pick a test account below.
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={onSubmit} className="space-y-4">
@@ -146,21 +189,23 @@ function LoginPage() {
           </Card>
 
           <div className="rounded-lg border bg-card p-4">
-            <p className="text-sm font-medium">Demo accounts</p>
-            <p className="text-xs text-muted-foreground">
-              Password for every account: <span className="font-mono">{DEMO_PASSWORD}</span>
+            <div className="flex items-center justify-between">
+              <p className="text-sm font-medium">One-Click Test Accounts</p>
+              <span className="text-xs font-mono text-muted-foreground">{DEMO_PASSWORD}</span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Click any role to authenticate directly with Supabase Auth:
             </p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-1.5">
               {DEMO_ACCOUNTS.map((a) => (
                 <Button
                   key={a.email}
                   type="button"
-                  variant="outline"
+                  variant={email === a.email ? "default" : "outline"}
                   size="sm"
-                  onClick={() => {
-                    setEmail(a.email);
-                    setPassword(DEMO_PASSWORD);
-                  }}
+                  disabled={pending}
+                  className="text-xs h-7"
+                  onClick={() => quickSignIn(a.email)}
                 >
                   {a.label}
                 </Button>

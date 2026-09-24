@@ -1,4 +1,6 @@
 import { delay, getDb, mutate, uid } from "@/lib/db";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { authService } from "@/services/authService";
 import type {
   AcademicSession,
   ClassSection,
@@ -204,6 +206,18 @@ export const userService = {
       const idx = db.users.findIndex((u) => u.id === id);
       if (idx >= 0) db.users[idx] = { ...db.users[idx], ...data };
     });
+    if (isSupabaseConfigured()) {
+      try {
+        const updatePayload: { full_name?: string; phone?: string | null } = {};
+        if (data.name !== undefined) updatePayload.full_name = data.name;
+        if (data.phone !== undefined) updatePayload.phone = data.phone;
+        if (Object.keys(updatePayload).length > 0) {
+          await supabase.from("profiles").update(updatePayload).eq("id", id);
+        }
+      } catch (err) {
+        console.warn("Could not sync profile update to Supabase:", err);
+      }
+    }
   },
   async createUser(data: Omit<User, "id">) {
     await delay();
@@ -216,8 +230,18 @@ export const userService = {
 };
 
 export const settingsService = {
-  getSchool() {
-    return getDb().school;
+  getSchool(): School {
+    const active = authService.getActiveSchool();
+    const base = getDb().school;
+    if (active) {
+      return {
+        ...base,
+        id: active.id,
+        name: active.name,
+        code: active.code,
+      };
+    }
+    return base;
   },
   getSettings() {
     return getDb().settings;

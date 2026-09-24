@@ -3462,6 +3462,7 @@ export type Database = {
     };
     Functions: {
       auth_uid: { Args: never; Returns: string };
+      get_current_user_profile: { Args: never; Returns: Json };
       get_my_school_ids: {
         Args: never;
         Returns: {
@@ -3481,6 +3482,10 @@ export type Database = {
       is_student_user: { Args: { p_student_id: string }; Returns: boolean };
       is_teacher_of_assignment: {
         Args: { p_assignment_id: string };
+        Returns: boolean;
+      };
+      is_teacher_of_class_section: {
+        Args: { p_section_id: string };
         Returns: boolean;
       };
     };
