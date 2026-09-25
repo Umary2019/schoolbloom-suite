@@ -6,6 +6,7 @@
  */
 import { delay, getDb } from "@/lib/db";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { syncCoreDataFromSupabase } from "@/services/coreSyncService";
 import type { Role, User } from "@/types";
 
 export const SESSION_KEY = "giss-sms-session-v1";
@@ -302,6 +303,7 @@ if (typeof window !== "undefined" && isSupabaseConfigured()) {
           cachedSchool = school;
           cachedMembership = membership;
           saveSessionCache(user, school, membership, "supabase");
+          await syncCoreDataFromSupabase(school.id);
           notifyListeners(user, school, membership);
         } catch {
           // If refresh fails due to temporary connection error, keep cache
@@ -356,6 +358,7 @@ export const authService = {
           cachedMembership = membership;
           currentAuthMode = "supabase";
           saveSessionCache(user, school, membership, "supabase");
+          await syncCoreDataFromSupabase(school.id);
           notifyListeners(user, school, membership);
           return user;
         }
@@ -448,6 +451,7 @@ export const authService = {
             cachedMembership = membership;
             currentAuthMode = "supabase";
             saveSessionCache(user, school, membership, "supabase");
+            await syncCoreDataFromSupabase(school.id);
             notifyListeners(user, school, membership);
             return user;
           } catch (profileErr) {
@@ -515,6 +519,10 @@ export const authService = {
 
   getAuthMode(): "supabase" | "demo" {
     return currentAuthMode;
+  },
+
+  isDemoMode(): boolean {
+    return currentAuthMode === "demo";
   },
 
   onAuthStateChange(

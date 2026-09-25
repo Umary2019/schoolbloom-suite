@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { StudentEnrollmentHistoryItem } from "@/repositories/types";
 import {
   ArrowLeft,
   Calendar,
@@ -42,7 +43,15 @@ function StudentDetailPage() {
   const [editing, setEditing] = useState(false);
   const [confirmArchive, setConfirmArchive] = useState(false);
   const [confirmReactivate, setConfirmReactivate] = useState(false);
+  const [enrollments, setEnrollments] = useState<StudentEnrollmentHistoryItem[]>([]);
   const canEdit = hasRole("administrator");
+
+  useEffect(() => {
+    studentService
+      .getEnrollmentHistory(studentId)
+      .then(setEnrollments)
+      .catch(() => {});
+  }, [studentId]);
 
   const { data, loading, refresh } = useLiveData(() => {
     const student = studentService.getStudent(studentId);
@@ -197,6 +206,37 @@ function StudentDetailPage() {
               </CardContent>
             </Card>
           </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Academic & Enrollment History</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {enrollments.length === 0 ? (
+                <EmptyState title="No historical enrollment records found" />
+              ) : (
+                <DataTable
+                  rows={enrollments}
+                  rowKey={(r) => r.id}
+                  columns={[
+                    { header: "Academic Session", cell: (r) => r.sessionName },
+                    { header: "Class", cell: (r) => r.className },
+                    { header: "Section / Arm", cell: (r) => r.sectionName },
+                    { header: "Enrolled On", cell: (r) => fmtDate(r.startDate) },
+                    {
+                      header: "Completed On",
+                      cell: (r) => (r.endDate ? fmtDate(r.endDate) : "Current"),
+                    },
+                    {
+                      header: "Status",
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      cell: (r) => <StatusBadge status={r.status.toLowerCase() as any} />,
+                    },
+                  ]}
+                />
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="attendance" className="space-y-4">

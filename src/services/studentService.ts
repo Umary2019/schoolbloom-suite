@@ -1,9 +1,8 @@
-import { delay, getDb, mutate, uid } from "@/lib/db";
+import { getDb, mutate } from "@/lib/db";
+import { guardianRepository, studentRepository } from "@/repositories";
 import type { Guardian, ID, Student } from "@/types";
 
 export interface StudentWithRelations extends Student {
-  // decorated view model
-
   fullName: string;
   sectionName: string;
   className: string;
@@ -27,47 +26,79 @@ export const studentService = {
   getStudents(): StudentWithRelations[] {
     return getDb().students.map(decorate);
   },
+
   getStudent(id: ID): StudentWithRelations | undefined {
     const student = getDb().students.find((s) => s.id === id);
     return student ? decorate(student) : undefined;
   },
+
+  async fetchStudents(): Promise<StudentWithRelations[]> {
+    const list = await studentRepository.getStudents();
+    mutate((db) => {
+      db.students = list;
+    });
+    return list.map(decorate);
+  },
+
+  async fetchStudent(id: ID): Promise<StudentWithRelations | undefined> {
+    const student = await studentRepository.getStudent(id);
+    if (student) {
+      mutate((db) => {
+        const idx = db.students.findIndex((s) => s.id === id);
+        if (idx >= 0) db.students[idx] = student;
+        else db.students.push(student);
+      });
+      return decorate(student);
+    }
+    return undefined;
+  },
+
+  async getEnrollmentHistory(id: ID) {
+    return studentRepository.getEnrollmentHistory(id);
+  },
+
   getBySection(sectionId: ID): StudentWithRelations[] {
     return getDb()
       .students.filter((s) => s.classSectionId === sectionId && s.status === "active")
       .map(decorate)
       .sort((a, b) => a.fullName.localeCompare(b.fullName));
   },
+
   getByGuardian(guardianId: ID): StudentWithRelations[] {
     return getDb()
       .students.filter((s) => s.guardianId === guardianId)
       .map(decorate);
   },
+
   async createStudent(data: Omit<Student, "id" | "admissionNo"> & { admissionNo?: string }) {
-    await delay();
-    const id = uid("stu");
+    const id = await studentRepository.createStudent(data);
+    const students = await studentRepository.getStudents();
     mutate((db) => {
-      db.students.push({
-        ...data,
-        id,
-        admissionNo: data.admissionNo || `GISS/2026/${1000 + db.students.length + 1}`,
-      });
+      db.students = students;
     });
     return id;
   },
+
   async updateStudent(id: ID, data: Partial<Student>) {
-    await delay();
+    await studentRepository.updateStudent(id, data);
+    const students = await studentRepository.getStudents();
     mutate((db) => {
-      const idx = db.students.findIndex((s) => s.id === id);
-      if (idx >= 0) db.students[idx] = { ...db.students[idx], ...data };
+      db.students = students;
     });
   },
+
   async setStatus(id: ID, status: Student["status"]) {
-    await delay();
+    if (status === "withdrawn") {
+      await studentRepository.archiveStudent(id);
+    } else {
+      await studentRepository.updateStudent(id, { status });
+    }
+    const students = await studentRepository.getStudents();
     mutate((db) => {
-      const s = db.students.find((x) => x.id === id);
-      if (s) s.status = status;
+      db.students = students;
     });
   },
+
   toCsv(rows: StudentWithRelations[]): string {
     const header = ["Admission No", "Name", "Gender", "Class", "Guardian", "Phone", "Status"];
     const body = rows.map((r) =>
@@ -96,22 +127,41 @@ export const guardianService = {
         .map(decorate),
     }));
   },
+
   getGuardian(id: ID) {
     return this.getGuardians().find((g) => g.id === id);
   },
-  async createGuardian(data: Omit<Guardian, "id">) {
-    await delay();
-    const id = uid("grd");
+
+  async fetchGuardians() {
+    const list = await guardianRepository.getGuardians();
     mutate((db) => {
-      db.guardians.push({ ...data, id });
+      db.guardians = list;
+    });
+    return this.getGuardians();
+  },
+
+  async createGuardian(data: Omit<Guardian, "id">) {
+    const id = await guardianRepository.createGuardian(data);
+    const list = await guardianRepository.getGuardians();
+    mutate((db) => {
+      db.guardians = list;
     });
     return id;
   },
+
   async updateGuardian(id: ID, data: Partial<Guardian>) {
-    await delay();
+    await guardianRepository.updateGuardian(id, data);
+    const list = await guardianRepository.getGuardians();
     mutate((db) => {
-      const idx = db.guardians.findIndex((g) => g.id === id);
-      if (idx >= 0) db.guardians[idx] = { ...db.guardians[idx], ...data };
+      db.guardians = list;
+    });
+  },
+
+  async linkGuardian(studentId: ID, guardianId: ID, isPrimary = true) {
+    await guardianRepository.linkGuardian(studentId, guardianId, isPrimary);
+    const students = await studentRepository.getStudents();
+    mutate((db) => {
+      db.students = students;
     });
   },
 };

@@ -1,5 +1,12 @@
 import { delay, getDb, mutate, uid } from "@/lib/db";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import {
+  assignmentRepository,
+  classRepository,
+  schoolRepository,
+  subjectRepository,
+  teacherRepository,
+} from "@/repositories";
 import { authService } from "@/services/authService";
 import type {
   AcademicSession,
@@ -19,35 +26,41 @@ export const classService = {
   getClasses(): SchoolClass[] {
     return [...getDb().classes].sort((a, b) => a.order - b.order);
   },
+
   getSections(): ClassSection[] {
     return getDb().sections;
   },
+
   getSection(id: ID) {
     return getDb().sections.find((s) => s.id === id);
   },
+
   getSectionsForClass(classId: ID) {
     return getDb().sections.filter((s) => s.classId === classId);
   },
+
   async createSection(data: Omit<ClassSection, "id">) {
-    await delay();
-    const id = uid("sec");
+    const id = await classRepository.createSection(data);
+    const sections = await classRepository.getSections();
     mutate((db) => {
-      db.sections.push({ ...data, id });
+      db.sections = sections;
     });
     return id;
   },
+
   async updateSection(id: ID, data: Partial<ClassSection>) {
-    await delay();
+    await classRepository.updateSection(id, data);
+    const sections = await classRepository.getSections();
     mutate((db) => {
-      const idx = db.sections.findIndex((s) => s.id === id);
-      if (idx >= 0) db.sections[idx] = { ...db.sections[idx], ...data };
+      db.sections = sections;
     });
   },
+
   async createClass(data: Omit<SchoolClass, "id">) {
-    await delay();
-    const id = uid("cls");
+    const id = await classRepository.createClass(data);
+    const classes = await classRepository.getClasses();
     mutate((db) => {
-      db.classes.push({ ...data, id });
+      db.classes = classes;
     });
     return id;
   },
@@ -57,9 +70,11 @@ export const subjectService = {
   getSubjects(): Subject[] {
     return [...getDb().subjects].sort((a, b) => a.name.localeCompare(b.name));
   },
+
   getSubject(id: ID) {
     return getDb().subjects.find((s) => s.id === id);
   },
+
   /** Subjects offered to a class section (arm-aware). */
   getForSection(sectionId: ID): Subject[] {
     const db = getDb();
@@ -73,25 +88,29 @@ export const subjectService = {
     }
     return db.subjects.filter((s) => s.classIds.includes(section.classId));
   },
+
   async createSubject(data: Omit<Subject, "id">) {
-    await delay();
-    const id = uid("sub");
+    const id = await subjectRepository.createSubject(data);
+    const subjects = await subjectRepository.getSubjects();
     mutate((db) => {
-      db.subjects.push({ ...data, id });
+      db.subjects = subjects;
     });
     return id;
   },
+
   async updateSubject(id: ID, data: Partial<Subject>) {
-    await delay();
+    await subjectRepository.updateSubject(id, data);
+    const subjects = await subjectRepository.getSubjects();
     mutate((db) => {
-      const idx = db.subjects.findIndex((s) => s.id === id);
-      if (idx >= 0) db.subjects[idx] = { ...db.subjects[idx], ...data };
+      db.subjects = subjects;
     });
   },
+
   async deleteSubject(id: ID) {
-    await delay();
+    await subjectRepository.deleteSubject(id);
+    const subjects = await subjectRepository.getSubjects();
     mutate((db) => {
-      db.subjects = db.subjects.filter((s) => s.id !== id);
+      db.subjects = subjects;
       db.assignments = db.assignments.filter((a) => a.subjectId !== id);
     });
   },
@@ -101,9 +120,11 @@ export const teacherService = {
   getTeachers(): Teacher[] {
     return [...getDb().teachers].sort((a, b) => a.name.localeCompare(b.name));
   },
+
   getTeacher(id: ID) {
     return getDb().teachers.find((t) => t.id === id);
   },
+
   getAssignments(filter?: { teacherId?: ID; sectionId?: ID; termId?: ID }): TeacherAssignment[] {
     return getDb().assignments.filter(
       (a) =>
@@ -112,44 +133,38 @@ export const teacherService = {
         (!filter?.termId || a.termId === filter.termId),
     );
   },
+
   async createTeacher(data: Omit<Teacher, "id" | "staffNo"> & { staffNo?: string }) {
-    await delay();
-    const id = uid("tch");
+    const id = await teacherRepository.createTeacher(data);
+    const teachers = await teacherRepository.getTeachers();
     mutate((db) => {
-      db.teachers.push({
-        ...data,
-        id,
-        staffNo: data.staffNo || `GISS/STF/${100 + db.teachers.length + 1}`,
-      });
+      db.teachers = teachers;
     });
     return id;
   },
+
   async updateTeacher(id: ID, data: Partial<Teacher>) {
-    await delay();
+    await teacherRepository.updateTeacher(id, data);
+    const teachers = await teacherRepository.getTeachers();
     mutate((db) => {
-      const idx = db.teachers.findIndex((t) => t.id === id);
-      if (idx >= 0) db.teachers[idx] = { ...db.teachers[idx], ...data };
+      db.teachers = teachers;
     });
   },
+
   async assign(data: Omit<TeacherAssignment, "id">) {
-    await delay();
-    const id = uid("asg");
+    const id = await assignmentRepository.assign(data);
+    const assignments = await assignmentRepository.getAssignments();
     mutate((db) => {
-      const exists = db.assignments.some(
-        (a) =>
-          a.teacherId === data.teacherId &&
-          a.subjectId === data.subjectId &&
-          a.classSectionId === data.classSectionId &&
-          a.termId === data.termId,
-      );
-      if (!exists) db.assignments.push({ ...data, id });
+      db.assignments = assignments;
     });
     return id;
   },
+
   async unassign(id: ID) {
-    await delay();
+    await assignmentRepository.unassign(id);
+    const assignments = await assignmentRepository.getAssignments();
     mutate((db) => {
-      db.assignments = db.assignments.filter((a) => a.id !== id);
+      db.assignments = assignments;
     });
   },
 };
@@ -158,20 +173,25 @@ export const sessionService = {
   getSessions(): AcademicSession[] {
     return getDb().sessions;
   },
+
   getTerms(sessionId?: ID): Term[] {
     return getDb().terms.filter((t) => !sessionId || t.sessionId === sessionId);
   },
+
   getTerm(id: ID) {
     return getDb().terms.find((t) => t.id === id);
   },
+
   currentTerm(): Term | undefined {
     const db = getDb();
     return db.terms.find((t) => t.id === db.settings.currentTermId) ?? db.terms[0];
   },
+
   currentSession(): AcademicSession | undefined {
     const db = getDb();
     return db.sessions.find((s) => s.id === db.settings.currentSessionId) ?? db.sessions[0];
   },
+
   async createSession(data: Omit<AcademicSession, "id">) {
     await delay();
     const id = uid("ses");
@@ -180,6 +200,7 @@ export const sessionService = {
     });
     return id;
   },
+
   async updateSession(id: ID, data: Partial<AcademicSession>) {
     await delay();
     mutate((db) => {
@@ -187,6 +208,7 @@ export const sessionService = {
       if (idx >= 0) db.sessions[idx] = { ...db.sessions[idx], ...data };
     });
   },
+
   async updateTerm(id: ID, data: Partial<Term>) {
     await delay();
     mutate((db) => {
@@ -200,6 +222,7 @@ export const userService = {
   getUsers(): User[] {
     return getDb().users;
   },
+
   async updateUser(id: ID, data: Partial<User>) {
     await delay();
     mutate((db) => {
@@ -219,6 +242,7 @@ export const userService = {
       }
     }
   },
+
   async createUser(data: Omit<User, "id">) {
     await delay();
     const id = uid("usr");
@@ -243,19 +267,24 @@ export const settingsService = {
     }
     return base;
   },
-  getSettings() {
+
+  getSettings(): Settings {
     return getDb().settings;
   },
+
   async updateSchool(data: Partial<School>) {
-    await delay();
+    await schoolRepository.updateSchool(data);
+    const updated = await schoolRepository.getSchool();
     mutate((db) => {
-      db.school = { ...db.school, ...data };
+      db.school = updated;
     });
   },
+
   async updateSettings(data: Partial<Settings>) {
-    await delay();
+    await schoolRepository.updateSettings(data);
+    const updated = await schoolRepository.getSettings();
     mutate((db) => {
-      db.settings = { ...db.settings, ...data };
+      db.settings = updated;
     });
   },
 };

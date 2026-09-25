@@ -8,10 +8,13 @@ import type {
   AuditLog,
   ClassSection,
   ID,
+  Guardian,
   ReportCard,
+  School,
   SchoolClass,
   Score,
   ScoreSubmission,
+  Settings,
   Student,
   Subject,
   Teacher,
@@ -21,18 +24,46 @@ import type {
   User,
 } from "@/types";
 
+export interface SchoolRepository {
+  getSchool(): Promise<School>;
+  updateSchool(data: Partial<School>): Promise<void>;
+  getSettings(): Promise<Settings>;
+  updateSettings(data: Partial<Settings>): Promise<void>;
+}
+
+export interface GuardianRepository {
+  getGuardians(): Promise<Guardian[]>;
+  getGuardian(id: ID): Promise<Guardian | undefined>;
+  createGuardian(data: Omit<Guardian, "id">): Promise<ID>;
+  updateGuardian(id: ID, data: Partial<Guardian>): Promise<void>;
+  linkGuardian(studentId: ID, guardianId: ID, isPrimary?: boolean): Promise<void>;
+}
+
+export interface StudentEnrollmentHistoryItem {
+  id: string;
+  sectionName: string;
+  className: string;
+  sessionName: string;
+  startDate: string;
+  endDate?: string;
+  status: string;
+}
+
 export interface StudentRepository {
   getStudents(): Promise<Student[]>;
   getStudent(id: ID): Promise<Student | undefined>;
+  getEnrollmentHistory(studentId: ID): Promise<StudentEnrollmentHistoryItem[]>;
   createStudent(data: Omit<Student, "id" | "admissionNo"> & { admissionNo?: string }): Promise<ID>;
   updateStudent(id: ID, data: Partial<Student>): Promise<void>;
   archiveStudent(id: ID): Promise<void>;
 }
 
+export type { ID } from "@/types";
+
 export interface TeacherRepository {
   getTeachers(): Promise<Teacher[]>;
   getTeacher(id: ID): Promise<Teacher | undefined>;
-  createTeacher(data: Omit<Teacher, "id">): Promise<ID>;
+  createTeacher(data: Omit<Teacher, "id" | "staffNo"> & { staffNo?: string }): Promise<ID>;
   updateTeacher(id: ID, data: Partial<Teacher>): Promise<void>;
   deleteTeacher(id: ID): Promise<void>;
 }

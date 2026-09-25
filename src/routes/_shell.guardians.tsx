@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useLiveData } from "@/hooks/useLiveData";
 import { guardianService } from "@/services/studentService";
+import { auditService } from "@/services/auditService";
 import { PageHeader } from "@/components/app/PageHeader";
 import { DataTable, downloadCsv, SelectField, toCsv } from "@/components/app/kit";
 import { EmptyState, TableSkeleton } from "@/components/app/states";
@@ -37,7 +38,7 @@ const blankGuardian = {
 };
 
 function GuardiansPage() {
-  const { hasRole } = useAuth();
+  const { user, hasRole } = useAuth();
   const [q, setQ] = useState("");
   const [pref, setPref] = useState("");
   const [rel, setRel] = useState("");
@@ -92,10 +93,24 @@ function GuardiansPage() {
     try {
       if (editing) {
         await guardianService.updateGuardian(editing.id, form);
+        auditService.record({
+          userId: user?.id || "sys",
+          userName: user?.name || "User",
+          action: "Guardian Updated",
+          entity: "Guardian",
+          description: `Updated guardian profile for ${form.name}`,
+        });
         toast.success("Guardian updated successfully");
         setEditing(null);
       } else {
         await guardianService.createGuardian(form);
+        auditService.record({
+          userId: user?.id || "sys",
+          userName: user?.name || "User",
+          action: "Guardian Created",
+          entity: "Guardian",
+          description: `Created guardian profile for ${form.name}`,
+        });
         toast.success("Guardian added successfully");
         setCreating(false);
       }

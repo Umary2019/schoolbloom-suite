@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useLiveData } from "@/hooks/useLiveData";
 import { teacherService, subjectService, classService } from "@/services/schoolService";
+import { auditService } from "@/services/auditService";
 import { PageHeader } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { DataTable, downloadCsv, SelectField, toCsv } from "@/components/app/kit";
@@ -45,7 +46,7 @@ interface EnrichedTeacher extends Teacher {
 }
 
 function TeachersPage() {
-  const { hasRole } = useAuth();
+  const { user, hasRole } = useAuth();
   const canEdit = hasRole("administrator");
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("active");
@@ -127,10 +128,24 @@ function TeachersPage() {
     try {
       if (editing) {
         await teacherService.updateTeacher(editing.id, form);
+        auditService.record({
+          userId: user?.id || "sys",
+          userName: user?.name || "User",
+          action: "Teacher Updated",
+          entity: "Teacher",
+          description: `Updated teacher profile for ${form.name}`,
+        });
         toast.success("Teacher profile updated");
         setEditing(null);
       } else {
         await teacherService.createTeacher(form);
+        auditService.record({
+          userId: user?.id || "sys",
+          userName: user?.name || "User",
+          action: "Teacher Created",
+          entity: "Teacher",
+          description: `Created teacher profile for ${form.name}`,
+        });
         toast.success("Teacher registered");
         setCreating(false);
       }
