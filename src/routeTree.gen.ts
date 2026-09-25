@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShellRouteImport } from './routes/_shell'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LandingRouteImport } from './routes/landing'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ShellAdmissionsRouteImport } from './routes/_shell.admissions'
 import { Route as ShellAnnouncementsRouteImport } from './routes/_shell.announcements'
 import { Route as ShellAssessmentsRouteImport } from './routes/_shell.assessments'
@@ -74,6 +76,16 @@ const ShellRoute = ShellRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LandingRoute = LandingRouteImport.update({
+  id: '/landing',
+  path: '/landing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShellAdmissionsRoute = ShellAdmissionsRouteImport.update({
@@ -326,6 +338,8 @@ const ShellStudentsStudentIdRoute = ShellStudentsStudentIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/landing': typeof LandingRoute
+  '/login': typeof LoginRoute
   '/admissions': typeof ShellAdmissionsRoute
   '/announcements': typeof ShellAnnouncementsRoute
   '/assessments': typeof ShellAssessmentsRoute
@@ -379,6 +393,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/landing': typeof LandingRoute
+  '/login': typeof LoginRoute
   '/admissions': typeof ShellAdmissionsRoute
   '/announcements': typeof ShellAnnouncementsRoute
   '/assessments': typeof ShellAssessmentsRoute
@@ -434,6 +450,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_shell': typeof ShellRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
+  '/landing': typeof LandingRoute
+  '/login': typeof LoginRoute
   '/_shell/admissions': typeof ShellAdmissionsRoute
   '/_shell/announcements': typeof ShellAnnouncementsRoute
   '/_shell/assessments': typeof ShellAssessmentsRoute
@@ -489,6 +507,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/forgot-password'
+    | '/landing'
+    | '/login'
     | '/admissions'
     | '/announcements'
     | '/assessments'
@@ -542,6 +562,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/forgot-password'
+    | '/landing'
+    | '/login'
     | '/admissions'
     | '/announcements'
     | '/assessments'
@@ -596,6 +618,8 @@ export interface FileRouteTypes {
     | '/'
     | '/_shell'
     | '/forgot-password'
+    | '/landing'
+    | '/login'
     | '/_shell/admissions'
     | '/_shell/announcements'
     | '/_shell/assessments'
@@ -651,6 +675,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ShellRoute: typeof ShellRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LandingRoute: typeof LandingRoute
+  LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -674,6 +700,20 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/landing': {
+      id: '/landing'
+      path: '/landing'
+      fullPath: '/landing'
+      preLoaderRoute: typeof LandingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_shell/admissions': {
@@ -1132,6 +1172,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ShellRoute: ShellRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  LandingRoute: LandingRoute,
+  LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

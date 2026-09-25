@@ -5,6 +5,7 @@ import type {
   AssessmentScheme,
   AttendanceRecord,
   AttendanceSession,
+  AttendanceStatus,
   AuditLog,
   ClassSection,
   ID,
@@ -16,11 +17,14 @@ import type {
   ScoreSubmission,
   Settings,
   Student,
+  SubmissionStatus,
   Subject,
+  SubjectResult,
   Teacher,
   TeacherAssignment,
   Term,
   TermResult,
+  ResultStatus,
   User,
 } from "@/types";
 
@@ -92,32 +96,165 @@ export interface AssignmentRepository {
   unassign(id: ID): Promise<void>;
 }
 
+export interface StudentAttendanceSummary {
+  records: (AttendanceRecord & { date: string; mode: "daily" | "period" })[];
+  percentage: number;
+  present: number;
+  absent: number;
+  late: number;
+  excused: number;
+  total: number;
+}
+
+export interface ClassAttendanceSummary {
+  percentage: number;
+  days: {
+    date: string;
+    present: number;
+    absent: number;
+    late: number;
+    total: number;
+    percentage: number;
+  }[];
+  records: AttendanceRecord[];
+}
+
+export interface AttendanceReportFilter {
+  date?: string;
+  termId?: ID;
+  classSectionId?: ID;
+  studentId?: ID;
+  status?: AttendanceStatus;
+}
+
+export interface AttendanceReportData {
+  dailySummary: {
+    date: string;
+    present: number;
+    absent: number;
+    late: number;
+    excused: number;
+    total: number;
+    percentage: number;
+  };
+  classBreakdowns: {
+    id: ID;
+    name: string;
+    percentage: number;
+    recordedDays: number;
+  }[];
+  studentBreakdowns: {
+    id: ID;
+    name: string;
+    admissionNo: string;
+    percentage: number;
+    present: number;
+    absent: number;
+    late: number;
+    excused: number;
+    total: number;
+  }[];
+}
+
 export interface AttendanceRepository {
-  getSessions(): Promise<AttendanceSession[]>;
+  getSessions(filters?: {
+    classSectionId?: ID;
+    date?: string;
+    mode?: "daily" | "period";
+    termId?: ID;
+  }): Promise<AttendanceSession[]>;
+  getSession(id: ID): Promise<AttendanceSession | undefined>;
+  createSession(data: Omit<AttendanceSession, "id">): Promise<ID>;
+  updateSession(id: ID, data: Partial<AttendanceSession>): Promise<void>;
   getRecords(sessionId?: ID): Promise<AttendanceRecord[]>;
+  saveRecords(
+    sessionId: ID,
+    records: { studentId: ID; status: AttendanceStatus; note?: string }[],
+  ): Promise<void>;
+  updateRecord(id: ID, data: Partial<AttendanceRecord>): Promise<void>;
   saveSession(
     session: Omit<AttendanceSession, "id">,
     records: Omit<AttendanceRecord, "id" | "sessionId">[],
   ): Promise<ID>;
+  getStudentAttendance(studentId: ID): Promise<StudentAttendanceSummary>;
+  getClassAttendance(classSectionId: ID): Promise<ClassAttendanceSummary>;
+  getAttendanceReports(params: AttendanceReportFilter): Promise<AttendanceReportData>;
 }
 
 export interface AssessmentRepository {
-  getSchemes(): Promise<AssessmentScheme[]>;
-  getComponents(schemeId?: ID): Promise<AssessmentComponent[]>;
+  getSchemes(schoolId?: ID): Promise<AssessmentScheme[]>;
+  getScheme(id: ID): Promise<AssessmentScheme | undefined>;
+  createScheme(data: Omit<AssessmentScheme, "id">, schoolId?: ID): Promise<ID>;
+  updateScheme(id: ID, data: Partial<AssessmentScheme>): Promise<void>;
+  archiveScheme(id: ID): Promise<void>;
   saveScheme(scheme: AssessmentScheme): Promise<void>;
+  getComponents(schemeId?: ID): Promise<AssessmentComponent[]>;
+  getComponent(id: ID): Promise<AssessmentComponent | undefined>;
+  addComponent(data: Omit<AssessmentComponent, "id">): Promise<ID>;
+  updateComponent(id: ID, data: Partial<AssessmentComponent>): Promise<void>;
+  deleteComponent(id: ID): Promise<void>;
+  reorder(id: ID, direction: "up" | "down"): Promise<void>;
 }
 
 export interface ScoreRepository {
-  getSubmissions(): Promise<ScoreSubmission[]>;
-  getScores(submissionId: ID): Promise<Score[]>;
-  saveScores(submission: ScoreSubmission, scores: Score[]): Promise<void>;
+  getSubmissions(filters?: {
+    teacherId?: ID;
+    classSectionId?: ID;
+    termId?: ID;
+    subjectId?: ID;
+    status?: SubmissionStatus;
+  }): Promise<ScoreSubmission[]>;
+  getScores(submissionId?: ID): Promise<Score[]>;
+  saveScores(
+    paramsOrSubmission:
+      { classSectionId: ID; subjectId: ID; termId: ID; teacherId?: ID } | ScoreSubmission,
+    rowsOrScores: { studentId: ID; values: Record<ID, number | null> }[] | Score[],
+    options?: { status?: SubmissionStatus; comment?: string; enteredBy?: ID },
+  ): Promise<void>;
+  setStatus(submissionId: ID, status: SubmissionStatus, reason?: string): Promise<void>;
 }
 
 export interface ResultRepository {
-  getResults(): Promise<TermResult[]>;
+  getResults(filter?: {
+    termId?: ID;
+    classSectionId?: ID;
+    status?: ResultStatus;
+    studentId?: ID;
+  }): Promise<TermResult[]>;
   getResult(id: ID): Promise<TermResult | undefined>;
+  getClassResults(classSectionId: ID, termId: ID): Promise<TermResult[]>;
+  getStudentResult(studentId: ID, termId: ID): Promise<TermResult | undefined>;
+  getStudentResults(studentId: ID): Promise<TermResult[]>;
+  getSubjectResults(filters: {
+    studentId?: ID;
+    termId?: ID;
+    subjectId?: ID;
+    classSectionId?: ID;
+  }): Promise<SubjectResult[]>;
+  calculateResults(classSectionId: ID, termId: ID): Promise<TermResult[]>;
   saveResult(result: TermResult): Promise<void>;
-  updateStatus(id: ID, status: TermResult["status"]): Promise<void>;
+  updateStatus(id: ID, status: ResultStatus, reason?: string): Promise<void>;
+  setClassStatus(
+    classSectionId: ID,
+    termId: ID,
+    status: ResultStatus,
+    reason?: string,
+  ): Promise<void>;
+  saveResultComment(
+    termResultId: ID,
+    role: "TEACHER" | "FORM_MASTER" | "PRINCIPAL" | "EXAM_OFFICER",
+    comment: string,
+  ): Promise<void>;
+  getResultComments(termResultId: ID): Promise<
+    {
+      id: ID;
+      termResultId: ID;
+      authorId: ID;
+      authorRole: string;
+      comment: string;
+      createdAt: string;
+    }[]
+  >;
 }
 
 export interface ReportCardRepository {

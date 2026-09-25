@@ -5,27 +5,31 @@
  */
 import { authService } from "@/services/authService";
 import type {
+  AssessmentRepository,
   AssignmentRepository,
+  AttendanceRepository,
   ClassRepository,
   GuardianRepository,
   ID,
   SchoolRepository,
   StudentRepository,
+  ScoreRepository,
+  ResultRepository,
   SubjectRepository,
   TeacherRepository,
 } from "./types";
 
-import { MockAssessmentRepository } from "./AssessmentRepository";
+import { MockAssessmentRepository, SupabaseAssessmentRepository } from "./AssessmentRepository";
 import { MockAssignmentRepository, SupabaseAssignmentRepository } from "./AssignmentRepository";
-import { MockAttendanceRepository } from "./AttendanceRepository";
+import { MockAttendanceRepository, SupabaseAttendanceRepository } from "./AttendanceRepository";
 import { MockAuditLogRepository } from "./AuditLogRepository";
 import { MockClassRepository, SupabaseClassRepository } from "./ClassRepository";
 import { MockGuardianRepository, SupabaseGuardianRepository } from "./GuardianRepository";
 import { MockNotificationRepository } from "./NotificationRepository";
 import { MockReportCardRepository } from "./ReportCardRepository";
-import { MockResultRepository } from "./ResultRepository";
+import { MockResultRepository, SupabaseResultRepository } from "./ResultRepository";
 import { MockSchoolRepository, SupabaseSchoolRepository } from "./SchoolRepository";
-import { MockScoreRepository } from "./ScoreRepository";
+import { MockScoreRepository, SupabaseScoreRepository } from "./ScoreRepository";
 import { MockStudentRepository, SupabaseStudentRepository } from "./StudentRepository";
 import { MockSubjectRepository, SupabaseSubjectRepository } from "./SubjectRepository";
 import { MockTeacherRepository, SupabaseTeacherRepository } from "./TeacherRepository";
@@ -69,6 +73,18 @@ export const supabaseTeacherRepository = new SupabaseTeacherRepository();
 
 export const mockAssignmentRepository = new MockAssignmentRepository();
 export const supabaseAssignmentRepository = new SupabaseAssignmentRepository();
+
+export const mockAttendanceRepository = new MockAttendanceRepository();
+export const supabaseAttendanceRepository = new SupabaseAttendanceRepository();
+
+export const mockAssessmentRepository = new MockAssessmentRepository();
+export const supabaseAssessmentRepository = new SupabaseAssessmentRepository();
+
+export const mockScoreRepository = new MockScoreRepository();
+export const supabaseScoreRepository = new SupabaseScoreRepository();
+
+export const mockResultRepository = new MockResultRepository();
+export const supabaseResultRepository = new SupabaseResultRepository();
 
 // Delegating active singletons (delegates to Supabase in authenticated mode, Mock in demo mode)
 class DelegatingSchoolRepository implements SchoolRepository {
@@ -218,6 +234,167 @@ class DelegatingAssignmentRepository implements AssignmentRepository {
   }
 }
 
+class DelegatingAttendanceRepository implements AttendanceRepository {
+  private get active(): AttendanceRepository {
+    return authService.isDemoMode() ? mockAttendanceRepository : supabaseAttendanceRepository;
+  }
+  getSessions(filters?: Parameters<AttendanceRepository["getSessions"]>[0]) {
+    return this.active.getSessions(filters);
+  }
+  getSession(id: ID) {
+    return this.active.getSession(id);
+  }
+  createSession(data: Parameters<AttendanceRepository["createSession"]>[0]) {
+    return this.active.createSession(data);
+  }
+  updateSession(id: ID, data: Parameters<AttendanceRepository["updateSession"]>[1]) {
+    return this.active.updateSession(id, data);
+  }
+  getRecords(sessionId?: ID) {
+    return this.active.getRecords(sessionId);
+  }
+  saveRecords(sessionId: ID, records: Parameters<AttendanceRepository["saveRecords"]>[1]) {
+    return this.active.saveRecords(sessionId, records);
+  }
+  updateRecord(id: ID, data: Parameters<AttendanceRepository["updateRecord"]>[1]) {
+    return this.active.updateRecord(id, data);
+  }
+  saveSession(
+    session: Parameters<AttendanceRepository["saveSession"]>[0],
+    records: Parameters<AttendanceRepository["saveSession"]>[1],
+  ) {
+    return this.active.saveSession(session, records);
+  }
+  getStudentAttendance(studentId: ID) {
+    return this.active.getStudentAttendance(studentId);
+  }
+  getClassAttendance(classSectionId: ID) {
+    return this.active.getClassAttendance(classSectionId);
+  }
+  getAttendanceReports(params: Parameters<AttendanceRepository["getAttendanceReports"]>[0]) {
+    return this.active.getAttendanceReports(params);
+  }
+}
+
+class DelegatingAssessmentRepository implements AssessmentRepository {
+  private get active(): AssessmentRepository {
+    return authService.isDemoMode() ? mockAssessmentRepository : supabaseAssessmentRepository;
+  }
+  getSchemes(schoolId?: ID) {
+    return this.active.getSchemes(schoolId);
+  }
+  getScheme(id: ID) {
+    return this.active.getScheme(id);
+  }
+  createScheme(data: Parameters<AssessmentRepository["createScheme"]>[0], schoolId?: ID) {
+    return this.active.createScheme(data, schoolId);
+  }
+  updateScheme(id: ID, data: Parameters<AssessmentRepository["updateScheme"]>[1]) {
+    return this.active.updateScheme(id, data);
+  }
+  archiveScheme(id: ID) {
+    return this.active.archiveScheme(id);
+  }
+  saveScheme(scheme: Parameters<AssessmentRepository["saveScheme"]>[0]) {
+    return this.active.saveScheme(scheme);
+  }
+  getComponents(schemeId?: ID) {
+    return this.active.getComponents(schemeId);
+  }
+  getComponent(id: ID) {
+    return this.active.getComponent(id);
+  }
+  addComponent(data: Parameters<AssessmentRepository["addComponent"]>[0]) {
+    return this.active.addComponent(data);
+  }
+  updateComponent(id: ID, data: Parameters<AssessmentRepository["updateComponent"]>[1]) {
+    return this.active.updateComponent(id, data);
+  }
+  deleteComponent(id: ID) {
+    return this.active.deleteComponent(id);
+  }
+  reorder(id: ID, direction: Parameters<AssessmentRepository["reorder"]>[1]) {
+    return this.active.reorder(id, direction);
+  }
+}
+
+class DelegatingScoreRepository implements ScoreRepository {
+  private get active(): ScoreRepository {
+    return authService.isDemoMode() ? mockScoreRepository : supabaseScoreRepository;
+  }
+  getSubmissions(filters?: Parameters<ScoreRepository["getSubmissions"]>[0]) {
+    return this.active.getSubmissions(filters);
+  }
+  getScores(submissionId?: ID) {
+    return this.active.getScores(submissionId);
+  }
+  saveScores(
+    paramsOrSubmission: Parameters<ScoreRepository["saveScores"]>[0],
+    rowsOrScores: Parameters<ScoreRepository["saveScores"]>[1],
+    options?: Parameters<ScoreRepository["saveScores"]>[2],
+  ) {
+    return this.active.saveScores(paramsOrSubmission, rowsOrScores, options);
+  }
+  setStatus(
+    submissionId: ID,
+    status: Parameters<ScoreRepository["setStatus"]>[1],
+    reason?: string,
+  ) {
+    return this.active.setStatus(submissionId, status, reason);
+  }
+}
+
+class DelegatingResultRepository implements ResultRepository {
+  private get active(): ResultRepository {
+    return authService.isDemoMode() ? mockResultRepository : supabaseResultRepository;
+  }
+  getResults(filter?: Parameters<ResultRepository["getResults"]>[0]) {
+    return this.active.getResults(filter);
+  }
+  getResult(id: ID) {
+    return this.active.getResult(id);
+  }
+  getClassResults(classSectionId: ID, termId: ID) {
+    return this.active.getClassResults(classSectionId, termId);
+  }
+  getStudentResult(studentId: ID, termId: ID) {
+    return this.active.getStudentResult(studentId, termId);
+  }
+  getStudentResults(studentId: ID) {
+    return this.active.getStudentResults(studentId);
+  }
+  getSubjectResults(filters: Parameters<ResultRepository["getSubjectResults"]>[0]) {
+    return this.active.getSubjectResults(filters);
+  }
+  calculateResults(classSectionId: ID, termId: ID) {
+    return this.active.calculateResults(classSectionId, termId);
+  }
+  saveResult(result: Parameters<ResultRepository["saveResult"]>[0]) {
+    return this.active.saveResult(result);
+  }
+  updateStatus(id: ID, status: Parameters<ResultRepository["updateStatus"]>[1], reason?: string) {
+    return this.active.updateStatus(id, status, reason);
+  }
+  setClassStatus(
+    classSectionId: ID,
+    termId: ID,
+    status: Parameters<ResultRepository["setClassStatus"]>[2],
+    reason?: string,
+  ) {
+    return this.active.setClassStatus(classSectionId, termId, status, reason);
+  }
+  saveResultComment(
+    termResultId: ID,
+    role: Parameters<ResultRepository["saveResultComment"]>[1],
+    comment: string,
+  ) {
+    return this.active.saveResultComment(termResultId, role, comment);
+  }
+  getResultComments(termResultId: ID) {
+    return this.active.getResultComments(termResultId);
+  }
+}
+
 // Export active singletons
 export const schoolRepository = new DelegatingSchoolRepository();
 export const guardianRepository = new DelegatingGuardianRepository();
@@ -226,12 +403,12 @@ export const classRepository = new DelegatingClassRepository();
 export const subjectRepository = new DelegatingSubjectRepository();
 export const teacherRepository = new DelegatingTeacherRepository();
 export const assignmentRepository = new DelegatingAssignmentRepository();
+export const attendanceRepository = new DelegatingAttendanceRepository();
+export const assessmentRepository = new DelegatingAssessmentRepository();
+export const scoreRepository = new DelegatingScoreRepository();
+export const resultRepository = new DelegatingResultRepository();
 
 // Non-migrated modules remain on Mock repositories
-export const attendanceRepository = new MockAttendanceRepository();
-export const assessmentRepository = new MockAssessmentRepository();
-export const scoreRepository = new MockScoreRepository();
-export const resultRepository = new MockResultRepository();
 export const reportCardRepository = new MockReportCardRepository();
 export const notificationRepository = new MockNotificationRepository();
 export const userRepository = new MockUserRepository();

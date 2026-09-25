@@ -7,11 +7,15 @@ import {
   subjectRepository,
   teacherRepository,
   assignmentRepository,
+  attendanceRepository,
+  assessmentRepository,
+  scoreRepository,
+  resultRepository,
 } from "@/repositories";
 import { authService } from "./authService";
 
 /**
- * Synchronizes the 7 core modules from Supabase into the active reactive store:
+ * Synchronizes core modules, attendance, assessments, and scores from Supabase into the active reactive store:
  * 1. Schools / Settings
  * 2. Students
  * 3. Guardians
@@ -19,6 +23,9 @@ import { authService } from "./authService";
  * 5. Subjects
  * 6. Teachers
  * 7. Teacher Assignments
+ * 8. Attendance (Sessions & Records)
+ * 9. Assessments (Schemes & Components)
+ * 10. Scores (Submissions & Student Scores)
  */
 export async function syncCoreDataFromSupabase(schoolId?: string): Promise<void> {
   if (authService.isDemoMode()) return;
@@ -38,6 +45,13 @@ export async function syncCoreDataFromSupabase(schoolId?: string): Promise<void>
       assignments,
       guardians,
       students,
+      attendanceSessions,
+      attendanceRecords,
+      schemes,
+      components,
+      submissions,
+      scores,
+      results,
     ] = await Promise.all([
       schoolRepository.getSchool().catch(() => null),
       schoolRepository.getSettings().catch(() => null),
@@ -48,6 +62,13 @@ export async function syncCoreDataFromSupabase(schoolId?: string): Promise<void>
       assignmentRepository.getAssignments().catch(() => []),
       guardianRepository.getGuardians().catch(() => []),
       studentRepository.getStudents().catch(() => []),
+      attendanceRepository.getSessions().catch(() => []),
+      attendanceRepository.getRecords().catch(() => []),
+      assessmentRepository.getSchemes().catch(() => []),
+      assessmentRepository.getComponents().catch(() => []),
+      scoreRepository.getSubmissions().catch(() => []),
+      scoreRepository.getScores().catch(() => []),
+      resultRepository.getResults().catch(() => []),
     ]);
 
     mutate((db) => {
@@ -60,6 +81,13 @@ export async function syncCoreDataFromSupabase(schoolId?: string): Promise<void>
       if (assignments) db.assignments = assignments;
       if (guardians) db.guardians = guardians;
       if (students) db.students = students;
+      if (attendanceSessions) db.attendanceSessions = attendanceSessions;
+      if (attendanceRecords) db.attendanceRecords = attendanceRecords;
+      if (schemes && schemes.length > 0) db.schemes = schemes;
+      if (components && components.length > 0) db.components = components;
+      if (submissions) db.submissions = submissions;
+      if (scores) db.scores = scores;
+      if (results) db.results = results;
     });
   } catch (err) {
     console.error("Failed to sync core data from Supabase:", err);

@@ -112,6 +112,8 @@ function DailyAttendancePage() {
         mode: "daily",
       });
       setSheet(updated);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save attendance.");
     } finally {
       setBusy(false);
     }

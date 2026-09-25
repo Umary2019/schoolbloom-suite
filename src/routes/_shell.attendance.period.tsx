@@ -7,7 +7,7 @@ import { useLiveData } from "@/hooks/useLiveData";
 import { attendanceService, type AttendanceSheet } from "@/services/attendanceService";
 import { subjectService, sessionService } from "@/services/schoolService";
 import { auditService } from "@/services/auditService";
-import { sectionsFor, sectionOptions } from "@/lib/scope";
+import { sectionsFor, sectionOptions, subjectIdsFor } from "@/lib/scope";
 import { PageHeader } from "@/components/app/PageHeader";
 import { StatusBadge } from "@/components/app/StatusBadge";
 import { SelectField, todayIso } from "@/components/app/kit";
@@ -43,7 +43,11 @@ function PeriodAttendancePage() {
   const { data, loading } = useLiveData(() => {
     const sections = sectionsFor(user);
     const term = sessionService.currentTerm();
-    const subjects = selectedSection ? subjectService.getForSection(selectedSection) : [];
+    let subjects = selectedSection ? subjectService.getForSection(selectedSection) : [];
+    if (user && user.role === "teacher") {
+      const allowedSubjectIds = new Set(subjectIdsFor(user, selectedSection));
+      subjects = subjects.filter((s) => allowedSubjectIds.has(s.id));
+    }
     return { sections, term, subjects };
   }, [user?.id, selectedSection]);
 
@@ -129,6 +133,8 @@ function PeriodAttendancePage() {
         mode: "period",
       });
       setSheet(updated);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save period attendance.");
     } finally {
       setBusy(false);
     }

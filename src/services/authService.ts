@@ -6,7 +6,6 @@
  */
 import { delay, getDb } from "@/lib/db";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
-import { syncCoreDataFromSupabase } from "@/services/coreSyncService";
 import type { Role, User } from "@/types";
 
 export const SESSION_KEY = "giss-sms-session-v1";
@@ -271,6 +270,30 @@ async function fetchUserProfileAndMembership(
     status: memData.status,
   };
 
+  let linkedId: string | undefined = undefined;
+  if (memData.role === "TEACHER") {
+    const { data: teacherRec } = await supabase
+      .from("teachers")
+      .select("id")
+      .eq("user_id", profile.id)
+      .maybeSingle();
+    linkedId = teacherRec?.id;
+  } else if (memData.role === "PARENT") {
+    const { data: guardianRec } = await supabase
+      .from("guardians")
+      .select("id")
+      .eq("user_id", profile.id)
+      .maybeSingle();
+    linkedId = guardianRec?.id;
+  } else if (memData.role === "STUDENT") {
+    const { data: studentRec } = await supabase
+      .from("students")
+      .select("id")
+      .eq("user_id", profile.id)
+      .maybeSingle();
+    linkedId = studentRec?.id;
+  }
+
   const resolvedEmail = sessionEmail || "";
   const user: User = {
     id: profile.id,
@@ -279,6 +302,7 @@ async function fetchUserProfileAndMembership(
     role: mapDbRoleToFrontendRole(memData.role),
     phone: profile.phone || undefined,
     status: "active",
+    linkedId,
   };
 
   return { user, school, membership };
@@ -303,7 +327,7 @@ if (typeof window !== "undefined" && isSupabaseConfigured()) {
           cachedSchool = school;
           cachedMembership = membership;
           saveSessionCache(user, school, membership, "supabase");
-          await syncCoreDataFromSupabase(school.id);
+          await triggerSyncCoreData(school.id);
           notifyListeners(user, school, membership);
         } catch {
           // If refresh fails due to temporary connection error, keep cache
@@ -311,6 +335,15 @@ if (typeof window !== "undefined" && isSupabaseConfigured()) {
       }
     }
   });
+}
+
+async function triggerSyncCoreData(schoolId?: string): Promise<void> {
+  try {
+    const { syncCoreDataFromSupabase } = await import("@/services/coreSyncService");
+    await syncCoreDataFromSupabase(schoolId);
+  } catch (err) {
+    console.error("Failed to sync core data from Supabase:", err);
+  }
 }
 
 export const authService = {
@@ -358,7 +391,7 @@ export const authService = {
           cachedMembership = membership;
           currentAuthMode = "supabase";
           saveSessionCache(user, school, membership, "supabase");
-          await syncCoreDataFromSupabase(school.id);
+          await triggerSyncCoreData(school.id);
           notifyListeners(user, school, membership);
           return user;
         }
@@ -451,7 +484,7 @@ export const authService = {
             cachedMembership = membership;
             currentAuthMode = "supabase";
             saveSessionCache(user, school, membership, "supabase");
-            await syncCoreDataFromSupabase(school.id);
+            await triggerSyncCoreData(school.id);
             notifyListeners(user, school, membership);
             return user;
           } catch (profileErr) {

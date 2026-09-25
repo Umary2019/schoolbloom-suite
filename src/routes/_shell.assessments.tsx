@@ -93,6 +93,8 @@ function AssessmentSchemesPage() {
         setAddingComponent(false);
       }
       refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save component");
     } finally {
       setBusy(false);
     }
@@ -100,14 +102,22 @@ function AssessmentSchemesPage() {
 
   async function handleDelete(id: string) {
     if (!confirm("Are you sure you want to delete this assessment component?")) return;
-    await assessmentService.deleteComponent(id);
-    toast.success("Component deleted");
-    refresh();
+    try {
+      await assessmentService.deleteComponent(id);
+      toast.success("Component deleted");
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete component");
+    }
   }
 
   async function handleReorder(id: string, dir: "up" | "down") {
-    await assessmentService.reorder(id, dir);
-    refresh();
+    try {
+      await assessmentService.reorder(id, dir);
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to reorder component");
+    }
   }
 
   const isExact100 = data?.total === 100;

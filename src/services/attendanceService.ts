@@ -1,6 +1,8 @@
 import { delay, getDb, mutate, nowIso, uid } from "@/lib/db";
 import { attendancePercentage } from "@/lib/engine";
-import type { AttendanceRecord, AttendanceStatus, ID } from "@/types";
+import { attendanceRepository } from "@/repositories";
+import { notificationService } from "./notificationService";
+import type { AttendanceRecord, AttendanceSession, AttendanceStatus, ID } from "@/types";
 
 export interface AttendanceSheetRow {
   studentId: ID;
@@ -76,36 +78,51 @@ export const attendanceService = {
     sheet: AttendanceSheet,
     opts: { submit?: boolean; termId: ID; markedBy?: ID },
   ) {
-    await delay();
+    const sessionPayload: Omit<AttendanceSession, "id"> = {
+      date: sheet.date,
+      classSectionId: sheet.classSectionId,
+      termId: opts.termId,
+      mode: sheet.mode,
+      subjectId: sheet.subjectId,
+      period: sheet.period,
+      status: opts.submit ? "submitted" : "draft",
+      markedBy: opts.markedBy,
+      markedAt: nowIso(),
+    };
+
+    const recordsPayload: Omit<AttendanceRecord, "id" | "sessionId">[] = sheet.rows.map((row) => ({
+      studentId: row.studentId,
+      status: row.status,
+      note: row.note,
+    }));
+
+    // 1. Persist to active repository (Supabase in real mode, Mock in demo mode)
+    const sessionId = await attendanceRepository.saveSession(sessionPayload, recordsPayload);
+
+    // 2. Update reactive cache so UI immediately reflects changes without full reload
     mutate((db) => {
-      let session = db.attendanceSessions.find(
-        (s) =>
-          s.date === sheet.date &&
-          s.classSectionId === sheet.classSectionId &&
-          s.mode === sheet.mode &&
-          (sheet.mode === "daily" ||
-            (s.subjectId === sheet.subjectId && s.period === sheet.period)),
-      );
+      let session = db.attendanceSessions.find((s) => s.id === sessionId);
       if (!session) {
-        session = {
-          id: uid("ats"),
-          date: sheet.date,
-          classSectionId: sheet.classSectionId,
-          termId: opts.termId,
-          mode: sheet.mode,
-          subjectId: sheet.subjectId,
-          period: sheet.period,
-          status: opts.submit ? "submitted" : "draft",
-          markedBy: opts.markedBy,
-          markedAt: nowIso(),
-        };
-        db.attendanceSessions.push(session);
+        session = db.attendanceSessions.find(
+          (s) =>
+            s.date === sheet.date &&
+            s.classSectionId === sheet.classSectionId &&
+            s.mode === sheet.mode &&
+            (sheet.mode === "daily" ||
+              (s.subjectId === sheet.subjectId && s.period === sheet.period)),
+        );
+      }
+
+      if (!session) {
+        session = { ...sessionPayload, id: sessionId };
+        db.attendanceSessions.unshift(session);
       } else {
-        session!.status = opts.submit ? "submitted" : session.status;
+        session.id = sessionId;
+        session.status = opts.submit ? "submitted" : "draft";
         session.markedAt = nowIso();
         session.markedBy = opts.markedBy ?? session.markedBy;
       }
-      const sessionId = session!.id;
+
       db.attendanceRecords = db.attendanceRecords.filter((r) => r.sessionId !== sessionId);
       for (const row of sheet.rows) {
         db.attendanceRecords.push({
@@ -117,6 +134,29 @@ export const attendanceService = {
         });
       }
     });
+
+    // 3. Notification / Alert Hook for low attendance or repeated absence (Section 20)
+    for (const row of sheet.rows) {
+      if (row.status === "absent") {
+        const studentSummary = attendanceService.getStudentAttendance(row.studentId);
+        if (studentSummary.absent >= 3) {
+          notificationService.push({
+            title: "Repeated Absence Alert",
+            body: `${row.name} has accumulated ${studentSummary.absent} absences.`,
+            category: "attendance",
+            audience: ["administrator", "teacher", "form_master"],
+          });
+        }
+        if (studentSummary.percentage > 0 && studentSummary.percentage < 75) {
+          notificationService.push({
+            title: "Low Attendance Alert",
+            body: `${row.name}'s attendance rate has dropped to ${studentSummary.percentage}%.`,
+            category: "attendance",
+            audience: ["administrator", "teacher", "form_master"],
+          });
+        }
+      }
+    }
   },
 
   getStudentAttendance(studentId: ID) {
@@ -201,5 +241,20 @@ export const attendanceService = {
       const summary = attendanceService.getDailySummary(date);
       return { date: date.slice(5), percentage: summary.percentage, absent: summary.absent };
     });
+  },
+
+  // Direct repository passthrough helpers
+  async fetchStudentAttendance(studentId: ID) {
+    return attendanceRepository.getStudentAttendance(studentId);
+  },
+
+  async fetchClassAttendance(classSectionId: ID) {
+    return attendanceRepository.getClassAttendance(classSectionId);
+  },
+
+  async fetchAttendanceReports(
+    params: Parameters<typeof attendanceRepository.getAttendanceReports>[0],
+  ) {
+    return attendanceRepository.getAttendanceReports(params);
   },
 };

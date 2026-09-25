@@ -193,6 +193,8 @@ function ScoreEntryPage() {
       toast.success("Scores draft saved successfully");
       setIsDirty(false);
       refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to save draft");
     } finally {
       setBusy(false);
     }

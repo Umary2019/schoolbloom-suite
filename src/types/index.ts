@@ -164,6 +164,10 @@ export interface AssessmentScheme {
   name: string;
   description?: string | undefined;
   active: boolean;
+  schoolId?: ID | undefined;
+  academicSessionId?: ID | undefined;
+  termId?: ID | undefined;
+  totalMarks?: number | undefined;
 }
 
 export type AttendanceStatus = "present" | "absent" | "late" | "excused" | "medical" | "authorized";
@@ -224,7 +228,14 @@ export interface Score {
 }
 
 export type ResultStatus =
-  "draft" | "calculated" | "under_review" | "approved" | "published" | "locked";
+  | "draft"
+  | "calculated"
+  | "under_review"
+  | "approved"
+  | "published"
+  | "locked"
+  | "reopened"
+  | "incomplete";
 
 export interface SubjectResult {
   subjectId: ID;

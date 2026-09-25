@@ -12,9 +12,13 @@ export function sectionsFor(user: User | null): ClassSection[] {
   if (["administrator", "principal", "exam_officer"].includes(user.role)) return sorted;
   if (user.role === "teacher" || user.role === "form_master") {
     const ids = new Set(
-      db.assignments.filter((a) => a.teacherId === user.linkedId).map((a) => a.classSectionId),
+      db.assignments
+        .filter((a) => a.teacherId === user.linkedId || a.teacherId === user.id)
+        .map((a) => a.classSectionId),
     );
-    db.sections.filter((s) => s.formMasterId === user.linkedId).forEach((s) => ids.add(s.id));
+    db.sections
+      .filter((s) => s.formMasterId === user.linkedId || s.formMasterId === user.id)
+      .forEach((s) => ids.add(s.id));
     return sorted.filter((s) => ids.has(s.id));
   }
   return [];
@@ -25,8 +29,12 @@ export function subjectIdsFor(user: User | null, sectionId: ID): ID[] {
   if (!user) return [];
   const db = getDb();
   const assigned = db.assignments.filter((a) => a.classSectionId === sectionId);
-  if (user.role === "administrator") return [...new Set(assigned.map((a) => a.subjectId))];
-  return assigned.filter((a) => a.teacherId === user.linkedId).map((a) => a.subjectId);
+  if (user.role === "administrator" || user.role === "principal" || user.role === "exam_officer") {
+    return [...new Set(assigned.map((a) => a.subjectId))];
+  }
+  return assigned
+    .filter((a) => a.teacherId === user.linkedId || a.teacherId === user.id)
+    .map((a) => a.subjectId);
 }
 
 /** Children a parent may see, or the student themselves. */

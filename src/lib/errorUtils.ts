@@ -2,8 +2,8 @@
  * Formats PostgreSQL / Supabase errors into human-readable user messages.
  * Prevents raw database schema, SQL queries, or internal codes from leaking into the UI.
  */
-export function formatSupabaseError(error: unknown): string {
-  if (!error) return "An unexpected error occurred.";
+export function formatSupabaseError(error: unknown, fallbackMessage?: string): string {
+  if (!error) return fallbackMessage || "An unexpected error occurred.";
 
   if (typeof error === "string") return error;
 
@@ -33,10 +33,37 @@ export function formatSupabaseError(error: unknown): string {
     if (msg.includes("school_memberships")) {
       return "This user already has a membership assigned in this school.";
     }
+    if (msg.includes("assessment_components")) {
+      return "An assessment component with this name already exists in this scheme.";
+    }
+    if (msg.includes("term_results") || msg.includes("subject_results")) {
+      return "A result record already exists for this student in this term.";
+    }
+    if (msg.includes("result_comments")) {
+      return "A comment with this role already exists for this result.";
+    }
     return "A record with these unique details already exists.";
   }
 
-  // 2. Foreign Key Violations (PostgreSQL 23503)
+  // 2. Check Constraint Violations (PostgreSQL 23514)
+  if (err.code === "23514") {
+    const msg = (err.message || "") + (err.details || "");
+    if (msg.includes("status_check")) {
+      return "Invalid status transition.";
+    }
+    if (msg.includes("max_score")) {
+      return "Maximum score must be greater than zero.";
+    }
+    if (msg.includes("weight")) {
+      return "Weight must be greater than zero.";
+    }
+    if (msg.includes("score")) {
+      return "Score cannot be negative.";
+    }
+    return "The entered value violates a validation rule.";
+  }
+
+  // 3. Foreign Key Violations (PostgreSQL 23503)
   if (err.code === "23503") {
     const msg = (err.message || "") + (err.details || "");
     if (msg.includes("class_section_id")) {
@@ -54,10 +81,13 @@ export function formatSupabaseError(error: unknown): string {
     if (msg.includes("student_id")) {
       return "The selected student does not exist or has been removed.";
     }
+    if (msg.includes("assessment_scheme_id")) {
+      return "The selected assessment scheme does not exist or has been removed.";
+    }
     return "The referenced item could not be found or has been removed.";
   }
 
-  // 3. Row-Level Security / Permission Denied (PostgreSQL 42501)
+  // 4. Row-Level Security / Permission Denied (PostgreSQL 42501)
   if (
     err.code === "42501" ||
     err.message?.includes("permission denied") ||
@@ -67,7 +97,7 @@ export function formatSupabaseError(error: unknown): string {
     return "Access denied: You do not have permission to modify or access this record in this school.";
   }
 
-  // 4. Network / Connectivity Failures
+  // 5. Network / Connectivity Failures
   if (
     err.message?.includes("Failed to fetch") ||
     err.message?.includes("NetworkError") ||
@@ -76,6 +106,8 @@ export function formatSupabaseError(error: unknown): string {
     return "Unable to connect to the server. Please check your network connection.";
   }
 
-  // 5. Fallback clean message
-  return err.message || "An unexpected error occurred while processing your request.";
+  // 6. Fallback clean message
+  return (
+    err.message || fallbackMessage || "An unexpected error occurred while processing your request."
+  );
 }

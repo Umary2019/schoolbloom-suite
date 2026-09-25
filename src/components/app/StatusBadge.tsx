@@ -24,6 +24,8 @@ const MAP: Record<string, { label: string; tone: keyof typeof TONES }> = {
   approved: { label: "Approved", tone: "success" },
   published: { label: "Published", tone: "success" },
   locked: { label: "Locked", tone: "locked" },
+  reopened: { label: "Reopened", tone: "warn" },
+  incomplete: { label: "Incomplete", tone: "danger" },
   generated: { label: "Generated", tone: "info" },
   // generic
   active: { label: "Active", tone: "success" },

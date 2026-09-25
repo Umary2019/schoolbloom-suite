@@ -50,32 +50,40 @@ function ScoreReviewPage() {
   });
 
   async function handleVerify(sub: ScoreSubmission) {
-    await scoreService.setStatus(sub.id, "verified");
-    auditService.record({
-      userId: user!.id,
-      userName: user!.name,
-      action: "Scores Verified",
-      entity: "ScoreSubmission",
-      description: `Verified scores for submission ${sub.id}`,
-    });
-    toast.success("Score submission verified");
-    refresh();
+    try {
+      await scoreService.setStatus(sub.id, "verified");
+      auditService.record({
+        userId: user!.id,
+        userName: user!.name,
+        action: "Scores Verified",
+        entity: "ScoreSubmission",
+        description: `Verified scores for submission ${sub.id}`,
+      });
+      toast.success("Score submission verified");
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to verify scores");
+    }
   }
 
   async function handleReject(reason: string) {
     if (!rejecting) return;
-    await scoreService.setStatus(rejecting.id, "rejected", reason);
-    auditService.record({
-      userId: user!.id,
-      userName: user!.name,
-      action: "Scores Rejected",
-      entity: "ScoreSubmission",
-      description: `Rejected scores for submission ${rejecting.id}`,
-      reason,
-    });
-    toast.success("Score submission rejected and returned to teacher");
-    setRejecting(null);
-    refresh();
+    try {
+      await scoreService.setStatus(rejecting.id, "rejected", reason);
+      auditService.record({
+        userId: user!.id,
+        userName: user!.name,
+        action: "Scores Rejected",
+        entity: "ScoreSubmission",
+        description: `Rejected scores for submission ${rejecting.id}`,
+        reason,
+      });
+      toast.success("Score submission rejected and returned to teacher");
+      setRejecting(null);
+      refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to reject scores");
+    }
   }
 
   function openPreview(sub: ScoreSubmission) {

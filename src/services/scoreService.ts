@@ -1,5 +1,6 @@
 import { delay, getDb, mutate, nowIso, uid } from "@/lib/db";
 import { buildSubjectResult, completionPercentage } from "@/lib/engine";
+import { scoreRepository } from "@/repositories";
 import type { ID, Score, ScoreSubmission, SubmissionStatus } from "@/types";
 import { assessmentService } from "./assessmentService";
 
@@ -97,7 +98,10 @@ export const scoreService = {
     params: { classSectionId: ID; subjectId: ID; termId: ID; teacherId: ID },
     rows: { studentId: ID; values: Record<ID, number | null> }[],
   ) {
-    await delay();
+    // 1. Persist to active repository (Supabase in real mode, Mock in demo mode)
+    await scoreRepository.saveScores(params, rows, { status: "draft" });
+
+    // 2. Update reactive store immediately
     mutate((db) => {
       let submission = db.submissions.find(
         (s) =>
@@ -106,15 +110,24 @@ export const scoreService = {
           s.termId === params.termId,
       );
       if (!submission) {
+        const assignment = db.assignments.find(
+          (a) =>
+            a.classSectionId === params.classSectionId &&
+            a.subjectId === params.subjectId &&
+            a.termId === params.termId,
+        );
         submission = {
-          id: uid("sub"),
+          id: assignment?.id || uid("sub"),
           classSectionId: params.classSectionId,
           subjectId: params.subjectId,
           termId: params.termId,
-          teacherId: params.teacherId,
+          teacherId: params.teacherId || assignment?.teacherId || uid("tch"),
           status: "draft",
         };
         db.submissions.push(submission);
+      } else {
+        submission.status = "draft";
+        delete submission.rejectionReason;
       }
       const submissionId = submission.id;
       for (const row of rows) {
@@ -139,7 +152,10 @@ export const scoreService = {
   },
 
   async setStatus(submissionId: ID, status: SubmissionStatus, reason?: string) {
-    await delay();
+    // 1. Persist to active repository
+    await scoreRepository.setStatus(submissionId, status, reason);
+
+    // 2. Update reactive store
     mutate((db) => {
       const submission = db.submissions.find((s) => s.id === submissionId);
       if (!submission) return;

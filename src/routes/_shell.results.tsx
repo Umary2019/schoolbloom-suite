@@ -109,6 +109,8 @@ function ResultsPage() {
       });
       toast.success("Class results approved");
       refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to approve results");
     } finally {
       setBusy(false);
     }
@@ -129,6 +131,8 @@ function ResultsPage() {
       toast.success("Results published to Parent and Student portals");
       setConfirmPublish(false);
       refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to publish results");
     } finally {
       setBusy(false);
     }
@@ -149,6 +153,8 @@ function ResultsPage() {
       toast.success("Class results locked against further changes");
       setConfirmLock(false);
       refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to lock results");
     } finally {
       setBusy(false);
     }
@@ -158,7 +164,7 @@ function ResultsPage() {
     if (!data?.activeSection || !data.term) return;
     setBusy(true);
     try {
-      await resultService.setClassStatus(data.activeSection, data.term.id, "under_review");
+      await resultService.setClassStatus(data.activeSection, data.term.id, "reopened", reason);
       auditService.record({
         userId: user!.id,
         userName: user!.name,
@@ -170,6 +176,8 @@ function ResultsPage() {
       toast.success("Results reopened for editing");
       setReopenPrompt(false);
       refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to reopen results");
     } finally {
       setBusy(false);
     }
@@ -238,7 +246,9 @@ function ResultsPage() {
                   <Play className="mr-1.5 size-4" /> Calculate Results
                 </Button>
 
-                {currentStatus === "calculated" && (
+                {(currentStatus === "calculated" ||
+                  currentStatus === "under_review" ||
+                  currentStatus === "reopened") && (
                   <Button
                     size="sm"
                     className="bg-emerald-600 hover:bg-emerald-700 text-white"
