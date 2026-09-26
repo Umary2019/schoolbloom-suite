@@ -86,6 +86,8 @@ async function runAdmissionsTests() {
 
   const testAppNo = `APP-TEST-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
   let testAppId: string = "";
+  const createdApplicationIds: string[] = [];
+  const createdStudentIds: string[] = [];
 
   // 1. CREATE APPLICATION
   const { data: createdApp, error: createError } = await schoolAAdminClient
@@ -117,6 +119,7 @@ async function runAdmissionsTests() {
 
   assert(!createError && !!createdApp?.id, "1. create application in Supabase", createError);
   testAppId = createdApp?.id || "";
+  if (testAppId) createdApplicationIds.push(testAppId);
 
   // 2. READ APPLICATION
   const { data: readApp, error: readError } = await schoolAAdminClient
@@ -174,6 +177,7 @@ async function runAdmissionsTests() {
     .single();
 
   assert(!draftCreateErr && draftApp?.status === "DRAFT", "Draft application created");
+  if (draftApp?.id) createdApplicationIds.push(draftApp.id);
 
   const { error: submitDraftErr } = await schoolAAdminClient
     .from("admission_applications")
@@ -207,7 +211,11 @@ async function runAdmissionsTests() {
     .eq("id", testAppId)
     .single();
 
-  assert(!approveError && approvedApp?.status === "APPROVED", "5. approve application", approveError);
+  assert(
+    !approveError && approvedApp?.status === "APPROVED",
+    "5. approve application",
+    approveError,
+  );
 
   // 6. REJECT APPLICATION
   const rejectAppNo = `APP-REJ-${Date.now()}`;
@@ -225,6 +233,8 @@ async function runAdmissionsTests() {
     })
     .select()
     .single();
+
+  if (rejCandidate?.id) createdApplicationIds.push(rejCandidate.id);
 
   const { error: rejectError } = await schoolAAdminClient
     .from("admission_applications")
@@ -261,17 +271,15 @@ async function runAdmissionsTests() {
   );
 
   // 8. DUPLICATE APPLICATION NUMBER PREVENTION
-  const { error: dupAppNoErr } = await schoolAAdminClient
-    .from("admission_applications")
-    .insert({
-      school_id: schoolAId,
-      application_number: testAppNo, // duplicate
-      applicant_name: "Duplicate Candidate",
-      date_of_birth: "2014-01-01",
-      gender: "Male",
-      guardian_name: "Guardian",
-      guardian_phone: "+2348011111111",
-    });
+  const { error: dupAppNoErr } = await schoolAAdminClient.from("admission_applications").insert({
+    school_id: schoolAId,
+    application_number: testAppNo, // duplicate
+    applicant_name: "Duplicate Candidate",
+    date_of_birth: "2014-01-01",
+    gender: "Male",
+    guardian_name: "Guardian",
+    guardian_phone: "+2348011111111",
+  });
 
   assert(
     !!dupAppNoErr && (dupAppNoErr.code === "23505" || dupAppNoErr.message.includes("unique")),
@@ -300,7 +308,11 @@ async function runAdmissionsTests() {
     admission_number?: string;
   };
 
-  assert(!enrollRpcError && !!enrollResult?.student_id, "Atomic enrollment RPC executed", enrollRpcError);
+  assert(
+    !enrollRpcError && !!enrollResult?.student_id,
+    "Atomic enrollment RPC executed",
+    enrollRpcError,
+  );
 
   const enrolledStudentId = enrollResult?.student_id;
   const enrolledEnrollmentId = enrollResult?.enrollment_id;
@@ -459,17 +471,15 @@ async function runAdmissionsTests() {
   );
 
   // 21. INVALID FOREIGN KEY HANDLING
-  const { error: invalidFkErr } = await schoolAAdminClient
-    .from("admission_applications")
-    .insert({
-      school_id: "00000000-0000-0000-0000-999999999999", // Non-existent school
-      application_number: `APP-INVALID-${Date.now()}`,
-      applicant_name: "Invalid Candidate",
-      date_of_birth: "2013-01-01",
-      gender: "Male",
-      guardian_name: "Guardian",
-      guardian_phone: "+2348000000000",
-    });
+  const { error: invalidFkErr } = await schoolAAdminClient.from("admission_applications").insert({
+    school_id: "00000000-0000-0000-0000-999999999999", // Non-existent school
+    application_number: `APP-INVALID-${Date.now()}`,
+    applicant_name: "Invalid Candidate",
+    date_of_birth: "2013-01-01",
+    gender: "Male",
+    guardian_name: "Guardian",
+    guardian_phone: "+2348000000000",
+  });
 
   assert(
     !!invalidFkErr && (invalidFkErr.code === "23503" || invalidFkErr.message.includes("violates")),
@@ -477,18 +487,16 @@ async function runAdmissionsTests() {
   );
 
   // 22. MISSING REQUIRED DATA VALIDATION
-  const { error: missingDataErr } = await schoolAAdminClient
-    .from("admission_applications")
-    .insert({
-      school_id: schoolAId,
-      application_number: `APP-MISSING-${Date.now()}`,
-      // applicant_name is missing (NOT NULL)
-      date_of_birth: "2014-01-01",
-      gender: "Male",
-      guardian_name: "Guardian",
-      guardian_phone: "+2348000000000",
+  const { error: missingDataErr } = await schoolAAdminClient.from("admission_applications").insert({
+    school_id: schoolAId,
+    application_number: `APP-MISSING-${Date.now()}`,
+    // applicant_name is missing (NOT NULL)
+    date_of_birth: "2014-01-01",
+    gender: "Male",
+    guardian_name: "Guardian",
+    guardian_phone: "+2348000000000",
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } as any);
+  } as any);
 
   assert(
     !!missingDataErr &&
@@ -586,7 +594,7 @@ async function runAdmissionsTests() {
   assert(!!enrolledId, "24e. SupabaseAdmissionRepository.enrollApplicant() via RPC", enrolledId);
 
   // 25. SERVICE SYNCHRONIZATION WITH SUPABASE
-  await authService.login({ email: "admin@school.demo", password: PASSWORD });
+  await authService.login("admin@school.demo", PASSWORD);
   const syncedApps = await admissionsService.syncFromSupabase();
   const memoryApps = admissionsService.getApplications();
 
