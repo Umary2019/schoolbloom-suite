@@ -1,5 +1,7 @@
 import type {
   AcademicSession,
+  AdmissionApplication,
+  AdmissionApplicationStatus,
   AppNotification,
   AssessmentComponent,
   AssessmentScheme,
@@ -60,6 +62,55 @@ export interface StudentRepository {
   createStudent(data: Omit<Student, "id" | "admissionNo"> & { admissionNo?: string }): Promise<ID>;
   updateStudent(id: ID, data: Partial<Student>): Promise<void>;
   archiveStudent(id: ID): Promise<void>;
+}
+
+export interface AdmissionFilter {
+  status?: AdmissionApplicationStatus;
+  classId?: ID;
+  sessionId?: ID;
+  termId?: ID;
+  search?: string;
+}
+
+export interface AdmissionStats {
+  total: number;
+  draft: number;
+  submitted: number;
+  underReview: number;
+  approved: number;
+  rejected: number;
+  enrolled: number;
+}
+
+export interface AdmissionRepository {
+  getApplications(filter?: AdmissionFilter): Promise<AdmissionApplication[]>;
+  getApplication(id: ID): Promise<AdmissionApplication | undefined>;
+  createApplication(
+    data: Omit<AdmissionApplication, "id" | "applicationNo" | "appliedDate" | "status"> & {
+      status?: AdmissionApplicationStatus;
+      applicationNo?: string;
+      appliedDate?: string;
+    },
+  ): Promise<AdmissionApplication>;
+  updateApplication(id: ID, data: Partial<AdmissionApplication>): Promise<void>;
+  submitApplication(id: ID): Promise<void>;
+  decideApplication(
+    id: ID,
+    status: "approved" | "rejected" | "under_review",
+    reviewNotes?: string,
+    rejectionReason?: string,
+  ): Promise<void>;
+  enrollApplicant(
+    id: ID,
+    classSectionId: ID,
+    options?: {
+      academicSessionId?: ID;
+      academicTermId?: ID;
+      admissionNumber?: string;
+    },
+  ): Promise<ID>;
+  deleteApplication(id: ID): Promise<void>;
+  getStats(filter?: { sessionId?: ID; termId?: ID }): Promise<AdmissionStats>;
 }
 
 export type { ID } from "@/types";

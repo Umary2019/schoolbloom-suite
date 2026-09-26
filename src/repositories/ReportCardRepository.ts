@@ -25,9 +25,7 @@ export class MockReportCardRepository implements ReportCardRepository {
 
   async getReportCard(idOrStudentId: ID, termId?: ID): Promise<ReportCard | undefined> {
     if (termId) {
-      return getDb().reportCards.find(
-        (r) => r.studentId === idOrStudentId && r.termId === termId,
-      );
+      return getDb().reportCards.find((r) => r.studentId === idOrStudentId && r.termId === termId);
     }
     return getDb().reportCards.find((r) => r.id === idOrStudentId);
   }
@@ -80,8 +78,7 @@ function normalizeReportCardRow(row: Record<string, unknown>): ReportCard {
       : null;
 
   const studentId = (studentEnrollment?.["student_id"] as string | undefined) ?? "";
-  const classSectionId =
-    (studentEnrollment?.["class_section_id"] as string | undefined) ?? "";
+  const classSectionId = (studentEnrollment?.["class_section_id"] as string | undefined) ?? "";
   const status = String(row["status"] ?? "GENERATED");
 
   return {
@@ -89,9 +86,7 @@ function normalizeReportCardRow(row: Record<string, unknown>): ReportCard {
     studentId,
     termId: String(row["term_id"] ?? ""),
     classSectionId,
-    generatedAt: String(
-      row["generated_at"] ?? row["created_at"] ?? new Date().toISOString(),
-    ),
+    generatedAt: String(row["generated_at"] ?? row["created_at"] ?? new Date().toISOString()),
     status: status === "PUBLISHED" ? "published" : "generated",
   };
 }

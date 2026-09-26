@@ -344,8 +344,12 @@ export interface Settings {
   moduleFlags: ModuleFlags;
 }
 
+export type AdmissionApplicationStatus =
+  "draft" | "pending" | "under_review" | "approved" | "rejected" | "enrolled";
+
 export interface AdmissionApplication {
   id: ID;
+  schoolId?: ID | undefined;
   applicationNo: string;
   applicantFirstName: string;
   applicantLastName: string;
@@ -353,6 +357,9 @@ export interface AdmissionApplication {
   gender: Gender;
   dateOfBirth: string;
   targetClassId: ID;
+  desiredSectionId?: ID | undefined;
+  academicSessionId?: ID | undefined;
+  academicTermId?: ID | undefined;
   guardianName: string;
   guardianPhone: string;
   guardianEmail: string;
@@ -360,10 +367,16 @@ export interface AdmissionApplication {
   guardianAddress?: string | undefined;
   previousSchool?: string | undefined;
   entranceScore?: number | undefined;
-  status: "pending" | "under_review" | "approved" | "rejected" | "enrolled";
+  status: AdmissionApplicationStatus;
   appliedDate: string;
   reviewNotes?: string | undefined;
+  rejectionReason?: string | undefined;
   decisionDate?: string | undefined;
+  enrolledStudentId?: ID | undefined;
+  enrolledEnrollmentId?: ID | undefined;
+  enrolledAt?: string | undefined;
+  createdAt?: string | undefined;
+  updatedAt?: string | undefined;
 }
 
 export interface PromotionRecord {

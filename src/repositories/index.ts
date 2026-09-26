@@ -5,6 +5,7 @@
  */
 import { authService } from "@/services/authService";
 import type {
+  AdmissionRepository,
   AssessmentRepository,
   AssignmentRepository,
   AttendanceRepository,
@@ -19,6 +20,13 @@ import type {
   SubjectRepository,
   TeacherRepository,
 } from "./types";
+
+import {
+  MockAdmissionRepository,
+  SupabaseAdmissionRepository,
+  mockAdmissionRepository,
+  supabaseAdmissionRepository,
+} from "./AdmissionRepository";
 
 import { MockAssessmentRepository, SupabaseAssessmentRepository } from "./AssessmentRepository";
 import { MockAssignmentRepository, SupabaseAssignmentRepository } from "./AssignmentRepository";
@@ -37,6 +45,7 @@ import { MockTeacherRepository, SupabaseTeacherRepository } from "./TeacherRepos
 import { MockUserRepository } from "./UserRepository";
 
 export * from "./types";
+export * from "./AdmissionRepository";
 export * from "./SchoolRepository";
 export * from "./GuardianRepository";
 export * from "./StudentRepository";
@@ -429,6 +438,48 @@ class DelegatingReportCardRepository implements ReportCardRepository {
   }
 }
 
+class DelegatingAdmissionRepository implements AdmissionRepository {
+  private get active(): AdmissionRepository {
+    return authService.isDemoMode() ? mockAdmissionRepository : supabaseAdmissionRepository;
+  }
+  getApplications(filter?: Parameters<AdmissionRepository["getApplications"]>[0]) {
+    return this.active.getApplications(filter);
+  }
+  getApplication(id: ID) {
+    return this.active.getApplication(id);
+  }
+  createApplication(data: Parameters<AdmissionRepository["createApplication"]>[0]) {
+    return this.active.createApplication(data);
+  }
+  updateApplication(id: ID, data: Parameters<AdmissionRepository["updateApplication"]>[1]) {
+    return this.active.updateApplication(id, data);
+  }
+  submitApplication(id: ID) {
+    return this.active.submitApplication(id);
+  }
+  decideApplication(
+    id: ID,
+    status: Parameters<AdmissionRepository["decideApplication"]>[1],
+    reviewNotes?: string,
+    rejectionReason?: string,
+  ) {
+    return this.active.decideApplication(id, status, reviewNotes, rejectionReason);
+  }
+  enrollApplicant(
+    id: ID,
+    classSectionId: ID,
+    options?: Parameters<AdmissionRepository["enrollApplicant"]>[2],
+  ) {
+    return this.active.enrollApplicant(id, classSectionId, options);
+  }
+  deleteApplication(id: ID) {
+    return this.active.deleteApplication(id);
+  }
+  getStats(filter?: Parameters<AdmissionRepository["getStats"]>[0]) {
+    return this.active.getStats(filter);
+  }
+}
+
 // Export active singletons
 export const schoolRepository = new DelegatingSchoolRepository();
 export const guardianRepository = new DelegatingGuardianRepository();
@@ -442,6 +493,7 @@ export const assessmentRepository = new DelegatingAssessmentRepository();
 export const scoreRepository = new DelegatingScoreRepository();
 export const resultRepository = new DelegatingResultRepository();
 export const reportCardRepository = new DelegatingReportCardRepository();
+export const admissionRepository = new DelegatingAdmissionRepository();
 
 // Non-migrated modules remain on Mock repositories
 export const mockReportCardRepository = new MockReportCardRepository();

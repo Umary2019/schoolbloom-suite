@@ -37,6 +37,8 @@ const MAP: Record<string, { label: string; tone: keyof typeof TONES }> = {
   closed: { label: "Closed", tone: "neutral" },
   archived: { label: "Archived", tone: "neutral" },
   empty: { label: "Not marked", tone: "neutral" },
+  pending: { label: "Pending", tone: "warn" },
+  enrolled: { label: "Enrolled", tone: "success" },
   // attendance
   present: { label: "Present", tone: "success" },
   absent: { label: "Absent", tone: "danger" },

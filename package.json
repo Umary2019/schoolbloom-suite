@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "node --test --experimental-strip-types src/lib/engine.test.ts",
-    "test:results:supabase": "vite-node scripts/test-results-supabase.ts"
+    "test:results:supabase": "vite-node scripts/test-results-supabase.ts",
+    "test:admissions:supabase": "vite-node scripts/test-admissions-supabase.ts"
   },
   "overrides": {
     "rolldown": "1.2.1"

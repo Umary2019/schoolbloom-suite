@@ -11,6 +11,7 @@ import {
   assessmentRepository,
   scoreRepository,
   resultRepository,
+  admissionRepository,
 } from "@/repositories";
 import { authService } from "./authService";
 
@@ -52,6 +53,7 @@ export async function syncCoreDataFromSupabase(schoolId?: string): Promise<void>
       submissions,
       scores,
       results,
+      applications,
     ] = await Promise.all([
       schoolRepository.getSchool().catch(() => null),
       schoolRepository.getSettings().catch(() => null),
@@ -69,6 +71,7 @@ export async function syncCoreDataFromSupabase(schoolId?: string): Promise<void>
       scoreRepository.getSubmissions().catch(() => []),
       scoreRepository.getScores().catch(() => []),
       resultRepository.getResults().catch(() => []),
+      admissionRepository.getApplications().catch(() => []),
     ]);
 
     mutate((db) => {
@@ -88,6 +91,7 @@ export async function syncCoreDataFromSupabase(schoolId?: string): Promise<void>
       if (submissions) db.submissions = submissions;
       if (scores) db.scores = scores;
       if (results) db.results = results;
+      if (applications) db.applications = applications;
     });
   } catch (err) {
     console.error("Failed to sync core data from Supabase:", err);

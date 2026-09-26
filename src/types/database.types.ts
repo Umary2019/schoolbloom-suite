@@ -79,19 +79,31 @@ export type Database = {
       };
       admission_applications: {
         Row: {
+          academic_session_id: string | null;
+          academic_term_id: string | null;
           address: string | null;
           applicant_name: string;
           application_date: string;
           application_number: string;
           created_at: string;
           date_of_birth: string;
+          desired_class_id: string | null;
           desired_class_section_id: string | null;
+          enrolled_at: string | null;
+          enrolled_enrollment_id: string | null;
+          enrolled_student_id: string | null;
+          entrance_score: number | null;
+          first_name: string | null;
           gender: string;
           guardian_email: string | null;
           guardian_name: string;
           guardian_phone: string;
+          guardian_relationship: string | null;
           id: string;
+          last_name: string | null;
+          middle_name: string | null;
           previous_school: string | null;
+          rejection_reason: string | null;
           review_note: string | null;
           reviewed_at: string | null;
           reviewed_by: string | null;
@@ -100,19 +112,31 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          academic_session_id?: string | null;
+          academic_term_id?: string | null;
           address?: string | null;
           applicant_name: string;
           application_date?: string;
           application_number: string;
           created_at?: string;
           date_of_birth: string;
+          desired_class_id?: string | null;
           desired_class_section_id?: string | null;
+          enrolled_at?: string | null;
+          enrolled_enrollment_id?: string | null;
+          enrolled_student_id?: string | null;
+          entrance_score?: number | null;
+          first_name?: string | null;
           gender: string;
           guardian_email?: string | null;
           guardian_name: string;
           guardian_phone: string;
+          guardian_relationship?: string | null;
           id?: string;
+          last_name?: string | null;
+          middle_name?: string | null;
           previous_school?: string | null;
+          rejection_reason?: string | null;
           review_note?: string | null;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
@@ -121,19 +145,31 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          academic_session_id?: string | null;
+          academic_term_id?: string | null;
           address?: string | null;
           applicant_name?: string;
           application_date?: string;
           application_number?: string;
           created_at?: string;
           date_of_birth?: string;
+          desired_class_id?: string | null;
           desired_class_section_id?: string | null;
+          enrolled_at?: string | null;
+          enrolled_enrollment_id?: string | null;
+          enrolled_student_id?: string | null;
+          entrance_score?: number | null;
+          first_name?: string | null;
           gender?: string;
           guardian_email?: string | null;
           guardian_name?: string;
           guardian_phone?: string;
+          guardian_relationship?: string | null;
           id?: string;
+          last_name?: string | null;
+          middle_name?: string | null;
           previous_school?: string | null;
+          rejection_reason?: string | null;
           review_note?: string | null;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
@@ -143,10 +179,45 @@ export type Database = {
         };
         Relationships: [
           {
+            foreignKeyName: "admission_applications_academic_session_id_fkey";
+            columns: ["academic_session_id"];
+            isOneToOne: false;
+            referencedRelation: "academic_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admission_applications_academic_term_id_fkey";
+            columns: ["academic_term_id"];
+            isOneToOne: false;
+            referencedRelation: "terms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admission_applications_desired_class_id_fkey";
+            columns: ["desired_class_id"];
+            isOneToOne: false;
+            referencedRelation: "classes";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "admission_applications_desired_class_section_id_fkey";
             columns: ["desired_class_section_id"];
             isOneToOne: false;
             referencedRelation: "class_sections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admission_applications_enrolled_enrollment_id_fkey";
+            columns: ["enrolled_enrollment_id"];
+            isOneToOne: false;
+            referencedRelation: "student_enrollments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admission_applications_enrolled_student_id_fkey";
+            columns: ["enrolled_student_id"];
+            isOneToOne: true;
+            referencedRelation: "students";
             referencedColumns: ["id"];
           },
           {
@@ -3462,6 +3533,16 @@ export type Database = {
     };
     Functions: {
       auth_uid: { Args: never; Returns: string };
+      enroll_admission_application: {
+        Args: {
+          p_application_id: string;
+          p_class_section_id: string;
+          p_academic_session_id?: string | null;
+          p_academic_term_id?: string | null;
+          p_admission_number?: string | null;
+        };
+        Returns: Json;
+      };
       get_current_user_profile: { Args: never; Returns: Json };
       get_my_school_ids: {
         Args: never;
