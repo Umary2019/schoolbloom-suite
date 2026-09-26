@@ -348,88 +348,67 @@ async function triggerSyncCoreData(schoolId?: string): Promise<void> {
 
 export const authService = {
   demoUsers(): User[] {
-    return getDb().users;
+    return [];
   },
 
   async login(email: string, password: string): Promise<User> {
     const trimmedEmail = email.trim().toLowerCase();
-    const demoUser = getDb().users.find((u) => u.email.toLowerCase() === trimmedEmail);
 
-    // 1. Authenticate with real Supabase Auth when configured
-    if (isSupabaseConfigured()) {
-      try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: trimmedEmail,
-          password,
-        });
+    if (!isSupabaseConfigured()) {
+      throw new Error("Supabase cloud backend is not configured.");
+    }
 
-        if (error) {
-          // Check for network errors; allow fallback to demo mode if credentials match DEMO_PASSWORD
-          const isNetworkError =
-            error.message.includes("Failed to fetch") ||
-            error.message.includes("NetworkError") ||
-            error.status === 0;
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: trimmedEmail,
+        password,
+      });
 
-          if (isNetworkError && demoUser && password === DEMO_PASSWORD) {
-            console.warn("Supabase unreachable; falling back to offline demo session.");
-            return this.loginDemo(demoUser);
-          }
+      if (error) {
+        const isNetworkError =
+          error.message.includes("Failed to fetch") ||
+          error.message.includes("NetworkError") ||
+          error.status === 0;
 
-          if (error.message === "Invalid login credentials") {
-            if (demoUser && password !== DEMO_PASSWORD) {
-              throw new Error("Incorrect password.");
-            }
-            throw new Error("Invalid email or password.");
-          }
-          throw error;
+        if (isNetworkError) {
+          throw new Error(
+            "Unable to reach the school database server. Please check your internet connection.",
+          );
         }
 
-        if (data.user) {
-          const { user, school, membership } = await fetchUserProfileAndMembership(data.user.id);
-          cachedUser = user;
-          cachedSchool = school;
-          cachedMembership = membership;
-          currentAuthMode = "supabase";
-          saveSessionCache(user, school, membership, "supabase");
-          await triggerSyncCoreData(school.id);
-          notifyListeners(user, school, membership);
-          return user;
+        if (error.message === "Invalid login credentials") {
+          throw new Error("Invalid email or password.");
         }
-      } catch (err) {
-        if (err instanceof Error) {
-          throw err;
-        }
-        throw new Error("Authentication failed.");
+        throw error;
       }
-    }
 
-    // 2. Offline / local fallback when Supabase is not configured
-    if (demoUser && password === DEMO_PASSWORD) {
-      return this.loginDemo(demoUser);
+      if (data.user) {
+        const { user, school, membership } = await fetchUserProfileAndMembership(
+          data.user.id,
+          data.user.email ?? trimmedEmail,
+        );
+        cachedUser = user;
+        cachedSchool = school;
+        cachedMembership = membership;
+        currentAuthMode = "supabase";
+        saveSessionCache(user, school, membership, "supabase");
+        await triggerSyncCoreData(school.id);
+        notifyListeners(user, school, membership);
+        return user;
+      }
+      throw new Error("No user returned from authentication.");
+    } catch (err) {
+      if (err instanceof Error) {
+        throw err;
+      }
+      throw new Error("Authentication failed.");
     }
-
-    if (!demoUser) throw new Error("No account found for that email address.");
-    throw new Error("Incorrect password.");
   },
 
-  loginDemo(demoUser: User): User {
-    if (demoUser.status !== "active") throw new Error("This account has been suspended.");
-    cachedUser = demoUser;
-    cachedSchool = {
-      id: getDb().school.id,
-      name: getDb().school.name,
-      code: getDb().school.code,
-    };
-    cachedMembership = {
-      id: "demo-mem",
-      schoolId: getDb().school.id,
-      role: demoUser.role,
-      status: "active",
-    };
-    currentAuthMode = "demo";
-    saveSessionCache(demoUser, cachedSchool, cachedMembership, "demo");
-    notifyListeners(demoUser, cachedSchool, cachedMembership);
-    return demoUser;
+  loginDemo(_demoUser?: User): User {
+    throw new Error(
+      "Demo mode is disabled in production runtime. All accounts authenticate against Supabase.",
+    );
   },
 
   async logout(): Promise<void> {
@@ -460,6 +439,10 @@ export const authService = {
       return cachedUser;
     }
     return null;
+  },
+
+  getUser(): User | null {
+    return this.currentUser();
   },
 
   async resolveInitialUser(): Promise<User | null> {
@@ -499,29 +482,6 @@ export const authService = {
       }
     }
 
-    // Demo fallback session in localStorage
-    const localSession = getSessionCache();
-    if (localSession?.authType === "demo" && localSession.userId) {
-      const demoUser = getDb().users.find((u) => u.id === localSession.userId);
-      if (demoUser && demoUser.status === "active") {
-        cachedUser = demoUser;
-        cachedSchool = {
-          id: getDb().school.id,
-          name: getDb().school.name,
-          code: getDb().school.code,
-        };
-        cachedMembership = {
-          id: "demo-mem",
-          schoolId: getDb().school.id,
-          role: demoUser.role,
-          status: "active",
-        };
-        currentAuthMode = "demo";
-        notifyListeners(cachedUser, cachedSchool, cachedMembership);
-        return demoUser;
-      }
-    }
-
     clearSessionCache();
     return null;
   },
@@ -551,11 +511,11 @@ export const authService = {
   },
 
   getAuthMode(): "supabase" | "demo" {
-    return currentAuthMode;
+    return "supabase";
   },
 
   isDemoMode(): boolean {
-    return currentAuthMode === "demo";
+    return false;
   },
 
   onAuthStateChange(

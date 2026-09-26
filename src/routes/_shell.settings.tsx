@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { RotateCcw, Save, ShieldAlert, ToggleLeft } from "lucide-react";
+import { CheckCircle2, Cloud, RefreshCw, Save, ShieldAlert, ToggleLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useLiveData } from "@/hooks/useLiveData";
 import { settingsService, sessionService } from "@/services/schoolService";
+import { syncCoreDataFromSupabase } from "@/services/coreSyncService";
 import { auditService } from "@/services/auditService";
 import { PageHeader } from "@/components/app/PageHeader";
 import { ConfirmDialog, SelectField } from "@/components/app/kit";
@@ -15,7 +16,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { resetDb } from "@/lib/db";
 import type { GradeBand, ModuleFlags, RankingMethod } from "@/types";
 
 export const Route = createFileRoute("/_shell/settings")({
@@ -103,7 +103,7 @@ function SchoolSettingsPage() {
             <TabsTrigger value="academic">Grading</TabsTrigger>
             <TabsTrigger value="calendar">Calendar</TabsTrigger>
             <TabsTrigger value="modules">Modules</TabsTrigger>
-            <TabsTrigger value="demo">Demo Data</TabsTrigger>
+            <TabsTrigger value="system">Cloud Environment</TabsTrigger>
           </TabsList>
 
           <TabsContent value="info">
@@ -378,49 +378,70 @@ function SchoolSettingsPage() {
             </Card>
           </TabsContent>
 
-          <TabsContent value="demo">
-            <Card className="border-amber-200 bg-amber-50/20">
+          <TabsContent value="system">
+            <Card className="border-emerald-200 bg-emerald-50/20">
               <CardHeader>
-                <CardTitle className="text-base text-amber-900">Demo Data Environment</CardTitle>
+                <div className="flex items-center gap-2">
+                  <Cloud className="size-5 text-emerald-600" />
+                  <CardTitle className="text-base text-emerald-950 dark:text-emerald-300">
+                    Live Supabase Cloud Environment
+                  </CardTitle>
+                </div>
                 <CardDescription>
-                  GISS portal runs entirely on deterministic client-side mock storage. You can
-                  restore default seed data at any time.
+                  SchoolBloom Suite is fully connected to the PostgreSQL database with Row-Level
+                  Security (RLS) and real-time reactive sync.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="rounded-md border bg-card p-4 space-y-2 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Storage Engine:</span>
-                    <span className="font-mono font-semibold">
-                      Browser LocalStorage (giss-sms-db-v2)
+                    <span className="text-muted-foreground">Backend Engine:</span>
+                    <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+                      <CheckCircle2 className="size-3.5" /> Supabase PostgreSQL Cloud
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Active Term:</span>
-                    <span className="font-semibold">2026/2027 Academic Session (First Term)</span>
+                    <span className="text-muted-foreground">Multi-Tenant Isolation:</span>
+                    <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                      Enforced (RLS Policies &amp; School Boundary)
+                    </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">State Reactivity:</span>
-                    <span className="text-emerald-700 font-semibold">Active & Live Subscribed</span>
+                    <span className="text-muted-foreground">Authentication:</span>
+                    <span className="font-semibold">Supabase Auth (JWT Session)</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Active School:</span>
+                    <span className="font-semibold">
+                      {schoolForm.name} ({schoolForm.code})
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Local Storage Persistence:</span>
+                    <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                      Disabled (Authoritative Cloud-Only)
+                    </span>
                   </div>
                 </div>
 
                 <div className="pt-2">
                   <Button
-                    variant="destructive"
-                    onClick={() => {
-                      if (
-                        window.confirm(
-                          "Are you sure you want to reset all data back to original seed defaults? All custom additions will be reverted.",
-                        )
-                      ) {
-                        resetDb();
-                        toast.success("Database restored to fresh demo seed");
-                        window.location.reload();
+                    variant="outline"
+                    className="border-emerald-500/40 text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400"
+                    disabled={busy}
+                    onClick={async () => {
+                      setBusy(true);
+                      try {
+                        await syncCoreDataFromSupabase(schoolForm.id);
+                        toast.success("All school records synchronized from Supabase Cloud");
+                      } catch (err) {
+                        toast.error(err instanceof Error ? err.message : "Sync failed");
+                      } finally {
+                        setBusy(false);
                       }
                     }}
                   >
-                    <RotateCcw className="mr-1.5 size-4" /> Reset All Demo Data to Seed Defaults
+                    <RefreshCw className="mr-1.5 size-4" /> Synchronize Records from Supabase
                   </Button>
                 </div>
               </CardContent>

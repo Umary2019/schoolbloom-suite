@@ -10,9 +10,10 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "node --test --experimental-strip-types src/lib/engine.test.ts && vite-node src/lib/admissions.test.ts",
+    "test": "node --test --experimental-strip-types src/lib/engine.test.ts && vite-node src/lib/admissions.test.ts && vite-node src/lib/promotion.test.ts",
     "test:results:supabase": "vite-node scripts/test-results-supabase.ts",
-    "test:admissions:supabase": "vite-node scripts/test-admissions-supabase.ts"
+    "test:admissions:supabase": "vite-node scripts/test-admissions-supabase.ts",
+    "test:promotion:supabase": "vite-node scripts/test-promotion-supabase.ts"
   },
   "overrides": {
     "rolldown": "1.2.1"

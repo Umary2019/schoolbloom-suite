@@ -379,32 +379,164 @@ export interface AdmissionApplication {
   updatedAt?: string | undefined;
 }
 
+export type PromotionAction =
+  "promoted" | "repeated" | "not_promoted" | "graduated" | "withdrawn" | "transferred";
+
 export interface PromotionRecord {
   id: ID;
+  schoolId?: ID | undefined;
   studentId: ID;
+  fromEnrollmentId?: ID | undefined;
+  toEnrollmentId?: ID | undefined;
   fromSectionId: ID;
   toSectionId?: ID | undefined;
   fromSessionId: ID;
   toSessionId: ID;
-  status: "promoted" | "repeated" | "graduated" | "withdrawn";
+  status: PromotionAction;
   averageScore: number;
   decisionDate: string;
   approvedBy: ID;
   remarks?: string | undefined;
+  createdAt?: string | undefined;
 }
 
-export type DayOfWeek = "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday";
+export type DayOfWeek =
+  "Monday" | "Tuesday" | "Wednesday" | "Thursday" | "Friday" | "Saturday" | "Sunday";
+
+export type TimetableStatus = "ACTIVE" | "CANCELLED" | "DRAFT";
 
 export interface TimetableSlot {
   id: ID;
+  schoolId?: ID;
+  academicSessionId?: ID;
+  termId?: ID;
+  academicTermId?: ID;
   classSectionId: ID;
   subjectId: ID;
   teacherId: ID;
+  teacherAssignmentId?: ID | null;
   dayOfWeek: DayOfWeek;
   period: number;
+  periodNumber?: number;
   startTime: string;
   endTime: string;
   room: string;
+  roomId?: ID | null;
+  roomName?: string | null;
+  status?: TimetableStatus;
+  notes?: string | null;
+  createdBy?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+
+  // Joined presentation fields
+  subjectName?: string;
+  subjectCode?: string;
+  teacherName?: string;
+  sectionName?: string;
+  className?: string;
+}
+
+export type ExamSessionType = "MID_TERM" | "FINAL" | "MOCK" | "ENTRANCE" | "NATIONAL" | "SPECIAL";
+
+export type ExamSessionStatus =
+  "DRAFT" | "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "PUBLISHED" | "LOCKED";
+
+export type ExamPaperStatus =
+  "DRAFT" | "SCHEDULED" | "IN_PROGRESS" | "COMPLETED" | "PUBLISHED" | "LOCKED" | "CANCELLED";
+
+export type ExamInvigilatorRole = "CHIEF_INVIGILATOR" | "INVIGILATOR" | "ASSISTANT";
+
+export type ExamInvigilatorStatus = "ASSIGNED" | "CONFIRMED" | "REPLACED" | "CANCELLED";
+
+export type ExamCandidateEligibility = "ELIGIBLE" | "INELIGIBLE" | "EXEMPT";
+
+export type ExamCandidateAttendance = "PENDING" | "PRESENT" | "ABSENT" | "EXEMPT" | "MALPRACTICE";
+
+export interface ExaminationSession {
+  id: ID;
+  schoolId: ID;
+  academicSessionId: ID;
+  academicTermId?: ID | null;
+  name: string;
+  examinationType: ExamSessionType;
+  startDate: string;
+  endDate: string;
+  status: ExamSessionStatus;
+  description?: string | null;
+  createdBy?: ID | null;
+  createdAt: string;
+  updatedAt: string;
+  sessionName?: string;
+  termName?: string;
+  papersCount?: number;
+  candidatesCount?: number;
+}
+
+export interface ExamInvigilator {
+  id: ID;
+  examId: ID;
+  teacherId: ID;
+  role: ExamInvigilatorRole;
+  assignedTime: string;
+  status: ExamInvigilatorStatus;
+  createdAt: string;
+  teacherName?: string;
+  teacherEmail?: string;
+}
+
+export interface ExamPaper {
+  id: ID;
+  schoolId: ID;
+  examinationSessionId?: ID | null;
+  academicSessionId: ID;
+  termId: ID;
+  classSectionId: ID;
+  subjectId: ID;
+  name: string;
+  paperCode?: string | null;
+  examDate: string;
+  startTime: string;
+  endTime: string;
+  roomId?: ID | null;
+  venueName?: string | null;
+  maxMarks: number;
+  durationMinutes: number;
+  status: ExamPaperStatus;
+  notes?: string | null;
+  createdBy?: ID | null;
+  createdAt: string;
+  updatedAt: string;
+  subjectName?: string;
+  subjectCode?: string;
+  classSectionName?: string;
+  className?: string;
+  roomName?: string;
+  invigilators?: ExamInvigilator[];
+  candidatesCount?: number;
+}
+
+export interface ExamCandidateDetail {
+  id: ID;
+  examId: ID;
+  studentEnrollmentId: ID;
+  studentId: ID;
+  deskNumber?: string | null;
+  eligibilityStatus: ExamCandidateEligibility;
+  attendanceStatus: ExamCandidateAttendance;
+  notes?: string | null;
+  assessmentComponentId?: ID | null;
+  createdAt: string;
+  studentName?: string;
+  admissionNumber?: string;
+  classSectionName?: string;
+  examScore?: number | null;
+  attendanceRecord?: {
+    status: ExamCandidateAttendance;
+    notes?: string | null;
+    recordedAt?: string | null;
+    recordedBy?: string | null;
+  };
 }
 
 export interface ExamSchedule {
@@ -419,6 +551,17 @@ export interface ExamSchedule {
   invigilatorTeacherId: ID;
   totalMarks: number;
   instructions?: string | undefined;
+  schoolId?: ID;
+  examinationSessionId?: ID | null;
+  classSectionId?: ID;
+  academicSessionId?: ID;
+  name?: string;
+  paperCode?: string | null;
+  status?: ExamPaperStatus;
+  subjectName?: string;
+  className?: string;
+  sectionName?: string;
+  invigilatorName?: string;
 }
 
 export interface ExamCandidate {
@@ -426,8 +569,12 @@ export interface ExamCandidate {
   examScheduleId: ID;
   studentId: ID;
   seatNumber: string;
-  attendance: "present" | "absent" | "late";
+  attendance: "present" | "absent" | "late" | "exempt" | "malpractice" | "pending";
   notes?: string | undefined;
+  studentName?: string;
+  admissionNumber?: string;
+  eligibilityStatus?: ExamCandidateEligibility;
+  attendanceStatus?: ExamCandidateAttendance;
 }
 
 export interface CalendarEvent {

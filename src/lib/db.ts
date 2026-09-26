@@ -13,31 +13,12 @@ const listeners = new Set<() => void>();
 
 function load(): Database {
   const seed = buildSeed();
-  if (typeof window === "undefined") return seed;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<Database>;
-      return {
-        ...seed,
-        ...parsed,
-        settings: {
-          ...seed.settings,
-          ...(parsed.settings ?? {}),
-          moduleFlags: {
-            ...seed.settings.moduleFlags,
-            ...(parsed.settings?.moduleFlags ?? {}),
-          },
-        },
-      };
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      /* ignore */
     }
-  } catch {
-    /* corrupted demo data — fall back to a fresh seed */
-  }
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-  } catch {
-    /* storage unavailable (private mode) — stay in memory */
   }
   return seed;
 }
@@ -49,13 +30,6 @@ export function getDb(): Database {
 
 function persist(db: Database) {
   cache = db;
-  if (typeof window !== "undefined") {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    } catch {
-      /* ignore */
-    }
-  }
   version += 1;
   listeners.forEach((l) => l());
 }

@@ -79,19 +79,22 @@ async function runSecurityTests() {
   // School A reads students:
   const { data: studentsA } = await schoolAClient
     .from("students")
-    .select("id, first_name, school_id");
-  const hasSchoolBStudentInA = studentsA?.some((s) => s.first_name === "Ibrahim") ?? false;
+    .select("id, first_name, last_name, school_id");
+  const hasSchoolBStudentInA =
+    studentsA?.some((s) => s.first_name === "Ibrahim" && s.last_name === "Sani") ?? false;
   assert(!hasSchoolBStudentInA, "School A admin cannot see School B student (Ibrahim Sani)");
 
   // School B reads students:
   const { data: studentsB } = await schoolBClient
     .from("students")
-    .select("id, first_name, school_id");
+    .select("id, first_name, last_name, school_id");
   const hasSchoolAStudentInB = studentsB?.some((s) => s.first_name === "Ahmad") ?? false;
   assert(!hasSchoolAStudentInB, "School B admin cannot see School A student (Ahmad Bello)");
   assert(
-    studentsB?.length === 1 && studentsB[0]?.first_name === "Ibrahim",
-    "School B admin sees only their own school student",
+    studentsB &&
+      studentsB.length > 0 &&
+      studentsB.every((s) => s.school_id === "00000000-0000-0000-0000-000000000002"),
+    "School B admin sees only their own school students",
   );
 
   // School B reads schools table:

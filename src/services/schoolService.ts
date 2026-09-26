@@ -6,6 +6,7 @@ import {
   schoolRepository,
   subjectRepository,
   teacherRepository,
+  userRepository,
 } from "@/repositories";
 import { authService } from "@/services/authService";
 import type {
@@ -224,28 +225,15 @@ export const userService = {
   },
 
   async updateUser(id: ID, data: Partial<User>) {
-    await delay();
+    await userRepository.updateUser(id, data);
     mutate((db) => {
       const idx = db.users.findIndex((u) => u.id === id);
       if (idx >= 0) db.users[idx] = { ...db.users[idx], ...data };
     });
-    if (isSupabaseConfigured()) {
-      try {
-        const updatePayload: { full_name?: string; phone?: string | null } = {};
-        if (data.name !== undefined) updatePayload.full_name = data.name;
-        if (data.phone !== undefined) updatePayload.phone = data.phone;
-        if (Object.keys(updatePayload).length > 0) {
-          await supabase.from("profiles").update(updatePayload).eq("id", id);
-        }
-      } catch (err) {
-        console.warn("Could not sync profile update to Supabase:", err);
-      }
-    }
   },
 
   async createUser(data: Omit<User, "id">) {
-    await delay();
-    const id = uid("usr");
+    const id = await userRepository.createUser(data);
     mutate((db) => {
       db.users.push({ ...data, id });
     });

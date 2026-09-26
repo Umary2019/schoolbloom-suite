@@ -802,27 +802,49 @@ export type Database = {
       };
       exam_candidates: {
         Row: {
+          assessment_component_id: string | null;
+          attendance_status: string;
           created_at: string;
           desk_number: string | null;
+          eligibility_status: string;
           exam_id: string;
           id: string;
+          notes: string | null;
           student_enrollment_id: string;
+          student_id: string | null;
         };
         Insert: {
+          assessment_component_id?: string | null;
+          attendance_status?: string;
           created_at?: string;
           desk_number?: string | null;
+          eligibility_status?: string;
           exam_id: string;
           id?: string;
+          notes?: string | null;
           student_enrollment_id: string;
+          student_id?: string | null;
         };
         Update: {
+          assessment_component_id?: string | null;
+          attendance_status?: string;
           created_at?: string;
           desk_number?: string | null;
+          eligibility_status?: string;
           exam_id?: string;
           id?: string;
+          notes?: string | null;
           student_enrollment_id?: string;
+          student_id?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "exam_candidates_assessment_component_id_fkey";
+            columns: ["assessment_component_id"];
+            isOneToOne: false;
+            referencedRelation: "assessment_components";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "exam_candidates_exam_id_fkey";
             columns: ["exam_id"];
@@ -837,28 +859,41 @@ export type Database = {
             referencedRelation: "student_enrollments";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "exam_candidates_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
         ];
       };
       exam_invigilators: {
         Row: {
+          assigned_time: string;
           created_at: string;
           exam_id: string;
           id: string;
           role: string;
+          status: string;
           teacher_id: string;
         };
         Insert: {
+          assigned_time?: string;
           created_at?: string;
           exam_id: string;
           id?: string;
           role?: string;
+          status?: string;
           teacher_id: string;
         };
         Update: {
+          assigned_time?: string;
           created_at?: string;
           exam_id?: string;
           id?: string;
           role?: string;
+          status?: string;
           teacher_id?: string;
         };
         Relationships: [
@@ -917,15 +952,98 @@ export type Database = {
           },
         ];
       };
+      examination_sessions: {
+        Row: {
+          academic_session_id: string;
+          academic_term_id: string | null;
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          end_date: string;
+          examination_type: string;
+          id: string;
+          name: string;
+          school_id: string;
+          start_date: string;
+          status: string;
+          updated_at: string;
+        };
+        Insert: {
+          academic_session_id: string;
+          academic_term_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          end_date: string;
+          examination_type?: string;
+          id?: string;
+          name: string;
+          school_id: string;
+          start_date: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          academic_session_id?: string;
+          academic_term_id?: string | null;
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          end_date?: string;
+          examination_type?: string;
+          id?: string;
+          name?: string;
+          school_id?: string;
+          start_date?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "examination_sessions_academic_session_id_fkey";
+            columns: ["academic_session_id"];
+            isOneToOne: false;
+            referencedRelation: "academic_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "examination_sessions_academic_term_id_fkey";
+            columns: ["academic_term_id"];
+            isOneToOne: false;
+            referencedRelation: "terms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "examination_sessions_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "examination_sessions_school_id_fkey";
+            columns: ["school_id"];
+            isOneToOne: false;
+            referencedRelation: "schools";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       examinations: {
         Row: {
           academic_session_id: string;
           class_section_id: string;
           created_at: string;
+          created_by: string | null;
+          duration_minutes: number;
           end_time: string;
           exam_date: string;
+          examination_session_id: string | null;
           id: string;
+          max_marks: number;
           name: string;
+          notes: string | null;
+          paper_code: string | null;
           room_id: string | null;
           school_id: string;
           start_time: string;
@@ -933,15 +1051,22 @@ export type Database = {
           subject_id: string;
           term_id: string;
           updated_at: string;
+          venue_name: string | null;
         };
         Insert: {
           academic_session_id: string;
           class_section_id: string;
           created_at?: string;
+          created_by?: string | null;
+          duration_minutes?: number;
           end_time: string;
           exam_date: string;
+          examination_session_id?: string | null;
           id?: string;
+          max_marks?: number;
           name: string;
+          notes?: string | null;
+          paper_code?: string | null;
           room_id?: string | null;
           school_id: string;
           start_time: string;
@@ -949,15 +1074,22 @@ export type Database = {
           subject_id: string;
           term_id: string;
           updated_at?: string;
+          venue_name?: string | null;
         };
         Update: {
           academic_session_id?: string;
           class_section_id?: string;
           created_at?: string;
+          created_by?: string | null;
+          duration_minutes?: number;
           end_time?: string;
           exam_date?: string;
+          examination_session_id?: string | null;
           id?: string;
+          max_marks?: number;
           name?: string;
+          notes?: string | null;
+          paper_code?: string | null;
           room_id?: string | null;
           school_id?: string;
           start_time?: string;
@@ -965,6 +1097,7 @@ export type Database = {
           subject_id?: string;
           term_id?: string;
           updated_at?: string;
+          venue_name?: string | null;
         };
         Relationships: [
           {
@@ -979,6 +1112,20 @@ export type Database = {
             columns: ["class_section_id"];
             isOneToOne: false;
             referencedRelation: "class_sections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "examinations_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "examinations_examination_session_id_fkey";
+            columns: ["examination_session_id"];
+            isOneToOne: false;
+            referencedRelation: "examination_sessions";
             referencedColumns: ["id"];
           },
           {
@@ -1983,40 +2130,52 @@ export type Database = {
         Row: {
           action: string;
           approved_by: string;
+          average_score: number | null;
           created_at: string;
+          decision_date: string;
           from_enrollment_id: string;
+          from_section_id: string | null;
           from_session_id: string;
           id: string;
           reason: string | null;
           school_id: string;
           student_id: string;
           to_enrollment_id: string | null;
+          to_section_id: string | null;
           to_session_id: string;
         };
         Insert: {
           action: string;
           approved_by: string;
+          average_score?: number | null;
           created_at?: string;
+          decision_date?: string;
           from_enrollment_id: string;
+          from_section_id?: string | null;
           from_session_id: string;
           id?: string;
           reason?: string | null;
           school_id: string;
           student_id: string;
           to_enrollment_id?: string | null;
+          to_section_id?: string | null;
           to_session_id: string;
         };
         Update: {
           action?: string;
           approved_by?: string;
+          average_score?: number | null;
           created_at?: string;
+          decision_date?: string;
           from_enrollment_id?: string;
+          from_section_id?: string | null;
           from_session_id?: string;
           id?: string;
           reason?: string | null;
           school_id?: string;
           student_id?: string;
           to_enrollment_id?: string | null;
+          to_section_id?: string | null;
           to_session_id?: string;
         };
         Relationships: [
@@ -2032,6 +2191,13 @@ export type Database = {
             columns: ["from_enrollment_id"];
             isOneToOne: false;
             referencedRelation: "student_enrollments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "promotions_from_section_id_fkey";
+            columns: ["from_section_id"];
+            isOneToOne: false;
+            referencedRelation: "class_sections";
             referencedColumns: ["id"];
           },
           {
@@ -2060,6 +2226,13 @@ export type Database = {
             columns: ["to_enrollment_id"];
             isOneToOne: false;
             referencedRelation: "student_enrollments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "promotions_to_section_id_fkey";
+            columns: ["to_section_id"];
+            isOneToOne: false;
+            referencedRelation: "class_sections";
             referencedColumns: ["id"];
           },
           {
@@ -3201,48 +3374,66 @@ export type Database = {
       timetable_entries: {
         Row: {
           academic_session_id: string;
+          academic_term_id: string | null;
           class_section_id: string;
           created_at: string;
+          created_by: string | null;
           day_of_week: string;
           end_time: string;
           id: string;
+          notes: string | null;
           period_number: number;
           room_id: string | null;
+          room_name: string | null;
           school_id: string;
           start_time: string;
+          status: string;
           subject_id: string;
+          teacher_assignment_id: string | null;
           teacher_id: string;
           term_id: string;
           updated_at: string;
         };
         Insert: {
           academic_session_id: string;
+          academic_term_id?: string | null;
           class_section_id: string;
           created_at?: string;
+          created_by?: string | null;
           day_of_week: string;
           end_time: string;
           id?: string;
+          notes?: string | null;
           period_number: number;
           room_id?: string | null;
+          room_name?: string | null;
           school_id: string;
           start_time: string;
+          status?: string;
           subject_id: string;
+          teacher_assignment_id?: string | null;
           teacher_id: string;
           term_id: string;
           updated_at?: string;
         };
         Update: {
           academic_session_id?: string;
+          academic_term_id?: string | null;
           class_section_id?: string;
           created_at?: string;
+          created_by?: string | null;
           day_of_week?: string;
           end_time?: string;
           id?: string;
+          notes?: string | null;
           period_number?: number;
           room_id?: string | null;
+          room_name?: string | null;
           school_id?: string;
           start_time?: string;
+          status?: string;
           subject_id?: string;
+          teacher_assignment_id?: string | null;
           teacher_id?: string;
           term_id?: string;
           updated_at?: string;
@@ -3256,10 +3447,24 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "timetable_entries_academic_term_id_fkey";
+            columns: ["academic_term_id"];
+            isOneToOne: false;
+            referencedRelation: "terms";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "timetable_entries_class_section_id_fkey";
             columns: ["class_section_id"];
             isOneToOne: false;
             referencedRelation: "class_sections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "timetable_entries_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
           {
@@ -3281,6 +3486,13 @@ export type Database = {
             columns: ["subject_id"];
             isOneToOne: false;
             referencedRelation: "subjects";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "timetable_entries_teacher_assignment_id_fkey";
+            columns: ["teacher_assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "teacher_assignments";
             referencedColumns: ["id"];
           },
           {
@@ -3533,13 +3745,50 @@ export type Database = {
     };
     Functions: {
       auth_uid: { Args: never; Returns: string };
+      batch_create_timetable_entries: {
+        Args: { p_entries: Json; p_school_id: string };
+        Returns: Json;
+      };
+      batch_register_exam_candidates: {
+        Args: { p_desk_prefix?: string; p_exam_id: string };
+        Returns: number;
+      };
+      calculate_class_results: {
+        Args: { p_class_section_id: string; p_term_id: string };
+        Returns: Json;
+      };
+      copy_timetable_schedule: {
+        Args: {
+          p_class_section_id?: string;
+          p_school_id: string;
+          p_source_session_id: string;
+          p_source_term_id: string;
+          p_target_session_id: string;
+          p_target_term_id: string;
+        };
+        Returns: Json;
+      };
       enroll_admission_application: {
         Args: {
+          p_academic_session_id?: string;
+          p_academic_term_id?: string;
+          p_admission_number?: string;
           p_application_id: string;
           p_class_section_id: string;
-          p_academic_session_id?: string | null;
-          p_academic_term_id?: string | null;
-          p_admission_number?: string | null;
+        };
+        Returns: Json;
+      };
+      execute_batch_promotions: { Args: { p_promotions: Json }; Returns: Json };
+      execute_student_promotion: {
+        Args: {
+          p_action: string;
+          p_average_score?: number;
+          p_from_enrollment_id: string;
+          p_from_session_id: string;
+          p_reason?: string;
+          p_student_id: string;
+          p_to_section_id?: string;
+          p_to_session_id: string;
         };
         Returns: Json;
       };
@@ -3568,6 +3817,59 @@ export type Database = {
       is_teacher_of_class_section: {
         Args: { p_section_id: string };
         Returns: boolean;
+      };
+      record_exam_candidate_attendance: {
+        Args: { p_candidate_id: string; p_notes?: string; p_status: string };
+        Returns: undefined;
+      };
+      set_class_result_status: {
+        Args: {
+          p_class_section_id: string;
+          p_reason?: string;
+          p_status: string;
+          p_term_id: string;
+        };
+        Returns: Json;
+      };
+      transition_exam_session_status: {
+        Args: { p_new_status: string; p_session_id: string };
+        Returns: undefined;
+      };
+      validate_exam_conflicts: {
+        Args: {
+          p_class_section_id: string;
+          p_end_time: string;
+          p_exam_date: string;
+          p_exclude_exam_id?: string;
+          p_room_id?: string;
+          p_school_id: string;
+          p_start_time: string;
+          p_teacher_ids?: string[];
+          p_venue_name?: string;
+        };
+        Returns: {
+          conflict_type: string;
+          conflicting_id: string;
+          message: string;
+        }[];
+      };
+      validate_timetable_conflicts: {
+        Args: {
+          p_day: string;
+          p_end: string;
+          p_exclude_id?: string;
+          p_period: number;
+          p_room_id?: string;
+          p_room_name?: string;
+          p_school_id: string;
+          p_section_id: string;
+          p_session_id: string;
+          p_start: string;
+          p_subject_id: string;
+          p_teacher_id: string;
+          p_term_id: string;
+        };
+        Returns: Json;
       };
     };
     Enums: {

@@ -1,4 +1,5 @@
-import { delay, getDb, mutate, nowIso, uid } from "@/lib/db";
+import { getDb, mutate, nowIso } from "@/lib/db";
+import { notificationRepository } from "@/repositories";
 import type { AppNotification, ID, Role } from "@/types";
 
 export const notificationService = {
@@ -11,14 +12,17 @@ export const notificationService = {
     return notificationService.list(role).filter((n) => !n.read).length;
   },
   async markRead(id: ID, read = true) {
-    await delay(80);
+    if (read) {
+      await notificationRepository.markAsRead(id);
+    }
     mutate((db) => {
       const n = db.notifications.find((x) => x.id === id);
       if (n) n.read = read;
     });
   },
   async markAllRead(role?: Role) {
-    await delay(120);
+    const list = this.list(role);
+    await Promise.all(list.map((n) => notificationRepository.markAsRead(n.id)));
     mutate((db) => {
       db.notifications.forEach((n) => {
         if (!role || n.audience.includes(role)) n.read = true;
@@ -26,8 +30,10 @@ export const notificationService = {
     });
   },
   async push(data: Omit<AppNotification, "id" | "createdAt" | "read">) {
+    const id = await notificationRepository.createNotification({ ...data, read: false });
     mutate((db) => {
-      db.notifications.unshift({ ...data, id: uid("ntf"), createdAt: nowIso(), read: false });
+      db.notifications.unshift({ ...data, id, createdAt: nowIso(), read: false });
     });
+    return id;
   },
 };

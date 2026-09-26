@@ -12,25 +12,20 @@ import {
   scoreRepository,
   resultRepository,
   admissionRepository,
+  promotionRepository,
+  timetableRepository,
+  examinationRepository,
+  notificationRepository,
+  auditLogRepository,
+  userRepository,
 } from "@/repositories";
 import { authService } from "./authService";
 
 /**
- * Synchronizes core modules, attendance, assessments, and scores from Supabase into the active reactive store:
- * 1. Schools / Settings
- * 2. Students
- * 3. Guardians
- * 4. Classes / Class Sections
- * 5. Subjects
- * 6. Teachers
- * 7. Teacher Assignments
- * 8. Attendance (Sessions & Records)
- * 9. Assessments (Schemes & Components)
- * 10. Scores (Submissions & Student Scores)
+ * Synchronizes core modules, attendance, assessments, scores, results, admissions,
+ * promotions, notifications, audit logs, and users from Supabase into the active reactive store.
  */
 export async function syncCoreDataFromSupabase(schoolId?: string): Promise<void> {
-  if (authService.isDemoMode()) return;
-
   const activeSchool = authService.getActiveSchool();
   const targetSchoolId = schoolId || activeSchool?.id;
   if (!targetSchoolId) return;
@@ -54,6 +49,12 @@ export async function syncCoreDataFromSupabase(schoolId?: string): Promise<void>
       scores,
       results,
       applications,
+      promotions,
+      timetables,
+      exams,
+      notifications,
+      auditLogs,
+      users,
     ] = await Promise.all([
       schoolRepository.getSchool().catch(() => null),
       schoolRepository.getSettings().catch(() => null),
@@ -72,6 +73,12 @@ export async function syncCoreDataFromSupabase(schoolId?: string): Promise<void>
       scoreRepository.getScores().catch(() => []),
       resultRepository.getResults().catch(() => []),
       admissionRepository.getApplications().catch(() => []),
+      promotionRepository.getPromotions().catch(() => []),
+      timetableRepository.getSlots().catch(() => []),
+      examinationRepository.getPapers().catch(() => []),
+      notificationRepository.getNotifications().catch(() => []),
+      auditLogRepository.getLogs().catch(() => []),
+      userRepository.getUsers().catch(() => []),
     ]);
 
     mutate((db) => {
@@ -92,6 +99,26 @@ export async function syncCoreDataFromSupabase(schoolId?: string): Promise<void>
       if (scores) db.scores = scores;
       if (results) db.results = results;
       if (applications) db.applications = applications;
+      if (promotions) db.promotions = promotions;
+      if (timetables) db.timetables = timetables;
+      if (exams) {
+        db.exams = exams.map((p) => ({
+          id: p.id,
+          termId: p.termId,
+          subjectId: p.subjectId,
+          classId: p.classSectionId,
+          examDate: p.examDate,
+          startTime: p.startTime,
+          endTime: p.endTime,
+          hall: p.venueName || "Main Examination Hall",
+          invigilatorTeacherId: p.invigilators?.[0]?.teacherId || "",
+          totalMarks: p.maxMarks,
+          instructions: p.notes || undefined,
+        }));
+      }
+      if (notifications) db.notifications = notifications;
+      if (auditLogs) db.auditLogs = auditLogs;
+      if (users && users.length > 0) db.users = users;
     });
   } catch (err) {
     console.error("Failed to sync core data from Supabase:", err);

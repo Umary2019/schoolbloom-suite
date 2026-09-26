@@ -558,9 +558,9 @@ export class SupabaseAdmissionRepository implements AdmissionRepository {
     const { data, error } = await this.client.rpc("enroll_admission_application", {
       p_application_id: id,
       p_class_section_id: classSectionId,
-      p_academic_session_id: options?.academicSessionId || null,
-      p_academic_term_id: options?.academicTermId || null,
-      p_admission_number: options?.admissionNumber || null,
+      p_academic_session_id: options?.academicSessionId || undefined,
+      p_academic_term_id: options?.academicTermId || undefined,
+      p_admission_number: options?.admissionNumber || undefined,
     });
 
     if (error) throw new Error(formatSupabaseError(error));

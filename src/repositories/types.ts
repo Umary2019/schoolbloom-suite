@@ -28,6 +28,21 @@ import type {
   TermResult,
   ResultStatus,
   User,
+  PromotionAction,
+  PromotionRecord,
+  TimetableSlot,
+  DayOfWeek,
+  TimetableStatus,
+  ExaminationSession,
+  ExamPaper,
+  ExamInvigilator,
+  ExamCandidateDetail,
+  ExamSessionType,
+  ExamSessionStatus,
+  ExamPaperStatus,
+  ExamInvigilatorRole,
+  ExamCandidateEligibility,
+  ExamCandidateAttendance,
 } from "@/types";
 
 export interface SchoolRepository {
@@ -342,4 +357,295 @@ export interface UserRepository {
 export interface AuditLogRepository {
   getLogs(): Promise<AuditLog[]>;
   record(log: Omit<AuditLog, "id" | "date">): Promise<void>;
+}
+
+export interface PromotionFilter {
+  schoolId?: ID;
+  studentId?: ID;
+  fromSessionId?: ID;
+  toSessionId?: ID;
+  fromSectionId?: ID;
+  toSectionId?: ID;
+  status?: PromotionAction;
+}
+
+export interface PromotionCandidate {
+  studentId: ID;
+  enrollmentId: ID;
+  admissionNo: string;
+  studentName: string;
+  gender: string;
+  currentClassId: ID;
+  currentClassName: string;
+  currentSectionId: ID;
+  currentSectionName: string;
+  currentSessionId: ID;
+  termResult?: {
+    termId: ID;
+    termName: string;
+    totalScore?: number;
+    averageScore?: number;
+    grade?: string;
+    overallPosition?: number | null;
+    subjectsTaken: number;
+    subjectsPassed: number;
+    subjectsFailed: number;
+    status: string;
+    isOfficial: boolean;
+  };
+  recommendedDecision: PromotionAction;
+  existingDecision?: PromotionAction;
+  existingTargetSectionName?: string;
+}
+
+export interface SinglePromotionRequest {
+  studentId: ID;
+  fromEnrollmentId: ID;
+  fromSessionId: ID;
+  toSessionId: ID;
+  action: PromotionAction;
+  toSectionId?: ID;
+  averageScore?: number;
+  reason?: string;
+}
+
+export interface BatchPromotionRequest {
+  fromSessionId: ID;
+  toSessionId: ID;
+  fromSectionId: ID;
+  defaultTargetSectionId?: ID;
+  promotions: {
+    studentId: ID;
+    fromEnrollmentId: ID;
+    action: PromotionAction;
+    toSectionId?: ID;
+    averageScore?: number;
+    reason?: string;
+  }[];
+}
+
+export interface BatchPromotionResult {
+  total: number;
+  successful: number;
+  failed: number;
+  promotions: PromotionRecord[];
+  errors?: { studentId: ID; message: string }[];
+}
+
+export interface PromotionStats {
+  total: number;
+  promoted: number;
+  repeated: number;
+  graduated: number;
+  withdrawn: number;
+  transferred: number;
+  notPromoted: number;
+}
+
+export interface PromotionRepository {
+  getPromotions(filter?: PromotionFilter): Promise<PromotionRecord[]>;
+  getPromotion(id: ID): Promise<PromotionRecord | undefined>;
+  getCandidates(params: {
+    fromSectionId: ID;
+    fromSessionId: ID;
+    termId?: ID;
+    passMark?: number;
+  }): Promise<PromotionCandidate[]>;
+  promoteStudent(request: SinglePromotionRequest): Promise<PromotionRecord>;
+  promoteBatch(request: BatchPromotionRequest): Promise<BatchPromotionResult>;
+  getStats(filter?: { sessionId?: ID }): Promise<PromotionStats>;
+}
+
+export interface TimetableFilter {
+  schoolId?: ID;
+  sessionId?: ID;
+  termId?: ID;
+  classSectionId?: ID;
+  teacherId?: ID;
+  roomId?: ID;
+  roomName?: string;
+  dayOfWeek?: DayOfWeek;
+  status?: TimetableStatus;
+}
+
+export interface TimetableConflict {
+  type: "teacher" | "room" | "class" | "section";
+  message: string;
+  conflictingSlotId?: string;
+}
+
+export interface CreateTimetableSlotRequest {
+  schoolId?: ID;
+  academicSessionId: ID;
+  termId: ID;
+  academicTermId?: ID;
+  classSectionId: ID;
+  subjectId: ID;
+  teacherId: ID;
+  teacherAssignmentId?: ID | null;
+  dayOfWeek: DayOfWeek;
+  periodNumber: number;
+  period?: number;
+  startTime: string;
+  endTime: string;
+  room?: string;
+  roomId?: ID | null;
+  roomName?: string | null;
+  status?: TimetableStatus;
+  notes?: string | null;
+}
+
+export interface BatchCreateTimetableRequest {
+  schoolId: ID;
+  entries: CreateTimetableSlotRequest[];
+}
+
+export interface CopyTimetableScheduleRequest {
+  schoolId: ID;
+  sourceSessionId: ID;
+  sourceTermId: ID;
+  targetSessionId: ID;
+  targetTermId: ID;
+  classSectionId?: ID | null;
+}
+
+export interface TimetableStats {
+  totalSlots: number;
+  activeSlots: number;
+  uniqueTeachers: number;
+  uniqueSections: number;
+  uniqueRooms: number;
+}
+
+export interface TimetableRepository {
+  getSlots(filter?: TimetableFilter): Promise<TimetableSlot[]>;
+  getSlot(id: ID): Promise<TimetableSlot | undefined>;
+  createSlot(data: CreateTimetableSlotRequest): Promise<TimetableSlot>;
+  updateSlot(id: ID, data: Partial<CreateTimetableSlotRequest>): Promise<TimetableSlot>;
+  deleteSlot(id: ID): Promise<void>;
+  validateConflicts(data: CreateTimetableSlotRequest, excludeId?: ID): Promise<TimetableConflict[]>;
+  batchCreateSlots(
+    request: BatchCreateTimetableRequest,
+  ): Promise<{ success: boolean; count: number; insertedIds: ID[] }>;
+  copySchedule(
+    request: CopyTimetableScheduleRequest,
+  ): Promise<{ success: boolean; copiedCount: number }>;
+  getStats(filter?: TimetableFilter): Promise<TimetableStats>;
+}
+
+export interface ExaminationFilter {
+  schoolId?: ID;
+  academicSessionId?: ID;
+  termId?: ID;
+  examinationSessionId?: ID;
+  classSectionId?: ID;
+  subjectId?: ID;
+  teacherId?: ID;
+  status?: ExamPaperStatus | ExamSessionStatus;
+  fromDate?: string;
+  toDate?: string;
+}
+
+export interface ExamConflict {
+  type: "time_inversion" | "class_section" | "room" | "venue" | "invigilator";
+  message: string;
+  conflictingId?: ID;
+}
+
+export interface CreateExamSessionRequest {
+  schoolId?: ID;
+  academicSessionId: ID;
+  academicTermId?: ID | null;
+  name: string;
+  examinationType: ExamSessionType;
+  startDate: string;
+  endDate: string;
+  description?: string | null;
+}
+
+export interface CreateExamPaperRequest {
+  schoolId?: ID;
+  examinationSessionId?: ID | null;
+  academicSessionId: ID;
+  termId: ID;
+  classSectionId: ID;
+  subjectId: ID;
+  name: string;
+  paperCode?: string | null;
+  examDate: string;
+  startTime: string;
+  endTime: string;
+  roomId?: ID | null;
+  venueName?: string | null;
+  maxMarks?: number;
+  durationMinutes?: number;
+  notes?: string | null;
+  invigilatorTeacherIds?: ID[];
+}
+
+export interface AssignInvigilatorRequest {
+  examId: ID;
+  teacherId: ID;
+  role?: ExamInvigilatorRole;
+}
+
+export interface RecordExamAttendanceRequest {
+  candidateId: ID;
+  status: ExamCandidateAttendance;
+  notes?: string | null;
+}
+
+export interface ExamStats {
+  totalSessions: number;
+  totalPapers: number;
+  scheduledPapers: number;
+  completedPapers: number;
+  totalCandidates: number;
+  totalInvigilators: number;
+}
+
+export interface ExaminationRepository {
+  getSessions(filter?: ExaminationFilter): Promise<ExaminationSession[]>;
+  getSession(id: ID): Promise<ExaminationSession | undefined>;
+  createSession(request: CreateExamSessionRequest): Promise<ExaminationSession>;
+  updateSession(
+    id: ID,
+    request: Partial<CreateExamSessionRequest> & { status?: ExamSessionStatus },
+  ): Promise<ExaminationSession>;
+  deleteSession(id: ID): Promise<void>;
+  transitionSessionStatus(id: ID, status: ExamSessionStatus): Promise<void>;
+
+  getPapers(filter?: ExaminationFilter): Promise<ExamPaper[]>;
+  getPaper(id: ID): Promise<ExamPaper | undefined>;
+  createPaper(request: CreateExamPaperRequest): Promise<ExamPaper>;
+  updatePaper(
+    id: ID,
+    request: Partial<CreateExamPaperRequest> & { status?: ExamPaperStatus },
+  ): Promise<ExamPaper>;
+  deletePaper(id: ID): Promise<void>;
+
+  validateConflicts(
+    request: {
+      schoolId?: ID;
+      examDate: string;
+      startTime: string;
+      endTime: string;
+      classSectionId: ID;
+      roomId?: ID | null;
+      venueName?: string | null;
+      teacherIds?: ID[];
+    },
+    excludeExamId?: ID,
+  ): Promise<ExamConflict[]>;
+
+  getInvigilators(examId: ID): Promise<ExamInvigilator[]>;
+  assignInvigilator(request: AssignInvigilatorRequest): Promise<ExamInvigilator>;
+  removeInvigilator(invigilatorId: ID): Promise<void>;
+
+  getCandidates(examId: ID): Promise<ExamCandidateDetail[]>;
+  registerCandidates(examId: ID, deskPrefix?: string): Promise<number>;
+  updateCandidateEligibility(candidateId: ID, eligibility: ExamCandidateEligibility): Promise<void>;
+  recordAttendance(request: RecordExamAttendanceRequest): Promise<void>;
+
+  getStats(filter?: ExaminationFilter): Promise<ExamStats>;
 }

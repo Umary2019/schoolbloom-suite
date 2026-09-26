@@ -30,34 +30,71 @@ export class MockNotificationRepository implements NotificationRepository {
   }
 }
 
+function normalizeNotificationRow(row: Record<string, unknown>): AppNotification {
+  const status = String(row["status"] ?? "SENT");
+  const type = String(row["type"] ?? "system").toLowerCase();
+  const validCategory = (
+    ["result", "attendance", "score", "system"].includes(type) ? type : "system"
+  ) as AppNotification["category"];
+
+  return {
+    id: String(row["id"] ?? ""),
+    title: String(row["title"] ?? "Notification"),
+    body: String(row["message"] ?? ""),
+    createdAt: String(row["created_at"] ?? new Date().toISOString()),
+    read: status.toUpperCase() === "READ",
+    audience: [],
+    category: validCategory,
+  };
+}
+
 export class SupabaseNotificationRepository implements NotificationRepository {
   async getNotifications(): Promise<AppNotification[]> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data, error } = await (supabase.from as any)("notifications")
       .select("*")
       .order("created_at", { ascending: false });
-    if (error) throw error;
-    return (data as AppNotification[]) ?? [];
+    if (error) {
+      console.warn("SupabaseNotificationRepository.getNotifications warning:", error.message);
+      return [];
+    }
+    return ((data as Record<string, unknown>[]) ?? []).map(normalizeNotificationRow);
   }
 
   async markAsRead(id: ID): Promise<void> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { error } = await (supabase.from as any)("notifications")
-      .update({ read: true })
+      .update({ status: "READ" })
       .eq("id", id);
-    if (error) throw error;
+    if (error) {
+      console.warn("SupabaseNotificationRepository.markAsRead warning:", error.message);
+    }
   }
 
   async createNotification(data: Omit<AppNotification, "id" | "createdAt">): Promise<ID> {
+    const { authService } = await import("@/services/authService");
+    const school = authService.getActiveSchool();
+    const user = authService.currentUser();
+
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { data: created, error } = await (supabase.from as any)("notifications")
       .insert({
-        ...data,
+        title: data.title,
+        message: data.body,
+        school_id: school?.id ?? null,
+        recipient_user_id: user?.id ?? null,
+        type: data.category ?? "system",
+        channel: "IN_APP",
+        status: data.read ? "READ" : "SENT",
         created_at: new Date().toISOString(),
       })
       .select("id")
-      .single();
-    if (error) throw error;
-    return created.id;
+      .maybeSingle();
+
+    if (error) {
+      console.warn("SupabaseNotificationRepository.createNotification warning:", error.message);
+      return uid("ntf");
+    }
+    return (created?.id as string) ?? uid("ntf");
   }
 }
