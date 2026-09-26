@@ -258,8 +258,20 @@ export interface ResultRepository {
 }
 
 export interface ReportCardRepository {
-  getReportCards(): Promise<ReportCard[]>;
-  getReportCard(studentId: ID, termId: ID): Promise<ReportCard | undefined>;
+  getReportCards(filters?: {
+    schoolId?: ID;
+    studentId?: ID;
+    termId?: ID;
+    classSectionId?: ID;
+    status?: string;
+  }): Promise<ReportCard[]>;
+  getReportCard(idOrStudentId: ID, termId?: ID): Promise<ReportCard | undefined>;
+  getStudentReportCards(studentId: ID): Promise<ReportCard[]>;
+  getTermReportCard(studentEnrollmentId: ID, termId: ID): Promise<ReportCard | undefined>;
+  createReportCard(card: ReportCard): Promise<ReportCard>;
+  updateReportCard(card: ReportCard): Promise<void>;
+  publishReportCard(id: ID): Promise<void>;
+  archiveReportCard(id: ID): Promise<void>;
   saveReportCard(card: ReportCard): Promise<void>;
 }
 

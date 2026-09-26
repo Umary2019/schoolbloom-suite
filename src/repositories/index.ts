@@ -11,6 +11,7 @@ import type {
   ClassRepository,
   GuardianRepository,
   ID,
+  ReportCardRepository,
   SchoolRepository,
   StudentRepository,
   ScoreRepository,
@@ -26,7 +27,7 @@ import { MockAuditLogRepository } from "./AuditLogRepository";
 import { MockClassRepository, SupabaseClassRepository } from "./ClassRepository";
 import { MockGuardianRepository, SupabaseGuardianRepository } from "./GuardianRepository";
 import { MockNotificationRepository } from "./NotificationRepository";
-import { MockReportCardRepository } from "./ReportCardRepository";
+import { MockReportCardRepository, SupabaseReportCardRepository } from "./ReportCardRepository";
 import { MockResultRepository, SupabaseResultRepository } from "./ResultRepository";
 import { MockSchoolRepository, SupabaseSchoolRepository } from "./SchoolRepository";
 import { MockScoreRepository, SupabaseScoreRepository } from "./ScoreRepository";
@@ -395,6 +396,39 @@ class DelegatingResultRepository implements ResultRepository {
   }
 }
 
+class DelegatingReportCardRepository implements ReportCardRepository {
+  private get active(): ReportCardRepository {
+    return authService.isDemoMode() ? mockReportCardRepository : supabaseReportCardRepository;
+  }
+  getReportCards(filters?: Parameters<ReportCardRepository["getReportCards"]>[0]) {
+    return this.active.getReportCards(filters);
+  }
+  getReportCard(idOrStudentId: ID, termId?: ID) {
+    return this.active.getReportCard(idOrStudentId, termId);
+  }
+  getStudentReportCards(studentId: ID) {
+    return this.active.getStudentReportCards(studentId);
+  }
+  getTermReportCard(studentEnrollmentId: ID, termId: ID) {
+    return this.active.getTermReportCard(studentEnrollmentId, termId);
+  }
+  createReportCard(card: Parameters<ReportCardRepository["createReportCard"]>[0]) {
+    return this.active.createReportCard(card);
+  }
+  updateReportCard(card: Parameters<ReportCardRepository["updateReportCard"]>[0]) {
+    return this.active.updateReportCard(card);
+  }
+  publishReportCard(id: ID) {
+    return this.active.publishReportCard(id);
+  }
+  archiveReportCard(id: ID) {
+    return this.active.archiveReportCard(id);
+  }
+  saveReportCard(card: Parameters<ReportCardRepository["saveReportCard"]>[0]) {
+    return this.active.saveReportCard(card);
+  }
+}
+
 // Export active singletons
 export const schoolRepository = new DelegatingSchoolRepository();
 export const guardianRepository = new DelegatingGuardianRepository();
@@ -407,9 +441,11 @@ export const attendanceRepository = new DelegatingAttendanceRepository();
 export const assessmentRepository = new DelegatingAssessmentRepository();
 export const scoreRepository = new DelegatingScoreRepository();
 export const resultRepository = new DelegatingResultRepository();
+export const reportCardRepository = new DelegatingReportCardRepository();
 
 // Non-migrated modules remain on Mock repositories
-export const reportCardRepository = new MockReportCardRepository();
+export const mockReportCardRepository = new MockReportCardRepository();
+export const supabaseReportCardRepository = new SupabaseReportCardRepository();
 export const notificationRepository = new MockNotificationRepository();
 export const userRepository = new MockUserRepository();
 export const auditLogRepository = new MockAuditLogRepository();
