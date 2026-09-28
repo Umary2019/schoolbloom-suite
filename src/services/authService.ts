@@ -3,6 +3,7 @@
  * - Direct real-time Supabase Auth with RLS-backed profile & membership resolution
  * - Multi-tenant school context and role resolution
  */
+import { createServerFn } from "@tanstack/react-start";
 import { delay, getDb } from "@/lib/db";
 import {
   getSupabaseAdminClient,
@@ -83,6 +84,77 @@ let cachedSchool: ActiveSchoolContext | null = null;
 let cachedMembership: ActiveMembershipContext | null = null;
 let currentAuthMode: "supabase" = "supabase";
 const signupCooldownMap = new Map<string, number>();
+
+type CreateUserAccountInput = {
+  name: string;
+  email: string;
+  password: string;
+  role: Role;
+  phone?: string;
+  serviceNumber?: string;
+  schoolId?: string;
+};
+
+export const createUserAccountServer = createServerFn({ method: "POST" })
+  .validator((input: CreateUserAccountInput) => input)
+  .handler(async ({ data }) => {
+    const name = data.name.trim();
+    const email = data.email.trim().toLowerCase();
+    const password = data.password.trim();
+    const serviceNumber = data.serviceNumber?.trim();
+
+    if (!name) throw new Error("User name is required.");
+    if (!email) throw new Error("Email address is required.");
+    if (!password) throw new Error("Password is required.");
+    if (password.length < 8) throw new Error("Password must be at least 8 characters long.");
+
+    const adminClient = getSupabaseAdminClient();
+    if (!adminClient) {
+      throw new Error(
+        "Admin user creation requires a server-side Supabase service-role key. Configure SUPABASE_SERVICE_ROLE_KEY in the backend environment before creating users.",
+      );
+    }
+
+    const { data: created, error } = await adminClient.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: {
+        full_name: name,
+        role: data.role.toUpperCase(),
+        phone: data.phone?.trim() || "",
+        service_number: serviceNumber || "",
+        school_id: data.schoolId ?? undefined,
+      },
+    });
+
+    if (error) {
+      const message = String(error.message || "").toLowerCase();
+      if (error.status === 429 || message.includes("rate limit") || message.includes("email rate limit")) {
+        throw new Error(
+          "Supabase is temporarily rate-limiting new signups. Please wait a few minutes and try again.",
+        );
+      }
+      if (message.includes("already registered") || message.includes("already exists")) {
+        throw new Error("A user account with this email already exists. Please use a different email.");
+      }
+      throw new Error(error.message || "Unable to create user account.");
+    }
+
+    if (!created.user) {
+      throw new Error("The account was not created successfully.");
+    }
+
+    return {
+      id: created.user.id,
+      name,
+      email,
+      role: data.role,
+      phone: data.phone?.trim() || undefined,
+      status: "active" as const,
+      serviceNumber: serviceNumber || undefined,
+    } satisfies User;
+  });
 
 type AuthListener = (
   user: User | null,
@@ -387,51 +459,21 @@ export const authService = {
       );
     }
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: name,
-          role: payload.role.toUpperCase(),
-          phone: payload.phone?.trim() || "",
-          service_number: serviceNumber || "",
-          school_id: authService.getActiveSchool()?.id ?? undefined,
-        },
+    const result = await createUserAccountServer({
+      data: {
+        name,
+        email,
+        password,
+        role: payload.role,
+        phone: payload.phone,
+        serviceNumber,
+        schoolId: authService.getActiveSchool()?.id ?? undefined,
       },
     });
 
-    if (error) {
-      const message = String(error.message || "").toLowerCase();
-      if (error.status === 429 || message.includes("rate limit") || message.includes("email rate limit")) {
-        signupCooldownMap.set(email, now);
-        throw new Error(
-          "Supabase is temporarily rate-limiting new signups for this email. Please wait a few minutes or use a different email address.",
-        );
-      }
-
-      if (message.includes("already registered") || message.includes("already exists")) {
-        throw new Error("A user account with this email already exists. Please use a different email.");
-      }
-
-      throw new Error(error.message || "Unable to create user account.");
-    }
-
-    if (!data.user) {
-      throw new Error("The account was not created successfully.");
-    }
-
     signupCooldownMap.set(email, now);
 
-    return {
-      id: data.user.id,
-      name,
-      email,
-      role: payload.role,
-      phone: payload.phone?.trim() || undefined,
-      status: "active",
-      serviceNumber: serviceNumber || undefined,
-    };
+    return result;
   },
 
   async login(email: string, password: string): Promise<User> {
