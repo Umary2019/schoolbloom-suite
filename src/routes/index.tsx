@@ -4,20 +4,18 @@ import { LandingPage } from "@/components/landing/LandingPage";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SchoolBloom Suite — School Management, Beautifully Organised" },
+      { title: "SchoolBloom Suite — Modern Cloud-Native School Management" },
       {
         name: "description",
         content:
-          "A complete school management suite for attendance, continuous assessment, report cards, and connected parent portals.",
+          "The complete operating system for modern African schools: real-time attendance, 100-mark continuous assessment, automated report cards, and parent portals on Supabase Cloud.",
       },
-      { property: "og:title", content: "SchoolBloom Suite — School Management, Beautifully Organised" },
+      { property: "og:title", content: "SchoolBloom Suite — Modern African School ERP" },
       {
         property: "og:description",
         content:
           "Unified school management portal for students, attendance, continuous assessment, scores, report cards, and multi-campus administration.",
       },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: LandingPage,

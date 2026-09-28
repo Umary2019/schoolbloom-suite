@@ -74,13 +74,13 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
                     onClick={onNavigate}
                     activeProps={{ className: "!bg-sidebar-accent !text-sidebar-accent-foreground" }}
                     className={cn(
-                       "flex items-center justify-between gap-3 rounded-md border-l-2 border-transparent px-2.5 py-2.5 text-sm text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent/80 hover:text-sidebar-accent-foreground",
+                      "flex items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 text-sm text-sidebar-foreground/80 transition-all duration-200 hover:bg-sidebar-accent/80 hover:text-sidebar-accent-foreground",
                       active &&
-                         "border-sidebar-primary bg-sidebar-accent text-sidebar-accent-foreground font-medium",
+                        "bg-sidebar-accent text-sidebar-accent-foreground font-medium shadow-sm",
                     )}
                   >
                     <span className="flex items-center gap-2.5">
-                       <span className="grid size-6 place-items-center rounded-md bg-sidebar-foreground/5 text-current">
+                      <span className="grid size-6 place-items-center rounded-md bg-white/5 text-current">
                         <Icon className="size-3.5" aria-hidden />
                       </span>
                       {item.label}
@@ -100,14 +100,14 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 function Brand({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-3 px-4 py-4", className)}>
-       <span className="grid size-10 place-items-center bg-sidebar-primary text-sidebar-primary-foreground">
+      <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-primary to-teal-600 text-primary-foreground shadow-sm shadow-primary/20">
         <GraduationCap className="size-5" aria-hidden />
       </span>
       <div className="min-w-0">
-         <p className="truncate font-display text-sm font-bold text-sidebar-foreground">
+        <p className="truncate text-[12px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/60">
           SchoolBloom
         </p>
-         <p className="truncate text-[10px] font-semibold uppercase text-sidebar-foreground/60">Suite Portal</p>
+        <p className="truncate text-sm font-semibold text-sidebar-foreground">Suite Portal</p>
       </div>
     </div>
   );
@@ -133,10 +133,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-muted/25">
-       <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-sidebar-border bg-sidebar shadow-[0_0_0_1px_rgba(255,255,255,0.02)] lg:flex">
         <Brand />
         <div className="border-b border-sidebar-border/80 px-4 pb-3 pt-0">
-           <div className="border-l-2 border-sidebar-primary bg-sidebar-foreground/5 px-3 py-2.5">
+          <div className="rounded-xl bg-white/5 px-3 py-2.5">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/55">
               active school
             </p>
@@ -149,7 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="lg:pl-72">
-         <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-xl sm:px-6">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border/80 bg-background/80 px-3 backdrop-blur-xl sm:px-6">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation">
@@ -160,7 +160,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <SheetTitle className="sr-only">Navigation</SheetTitle>
               <Brand />
               <div className="border-b border-sidebar-border/80 px-4 pb-3">
-                 <div className="border-l-2 border-sidebar-primary bg-sidebar-foreground/5 px-3 py-2.5">
+                <div className="rounded-xl bg-white/5 px-3 py-2.5">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/55">
                     active school
                   </p>
@@ -229,7 +229,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </DropdownMenu>
         </header>
 
-         <main className="mx-auto w-full max-w-[1440px] space-y-6 p-3 sm:p-6 lg:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl space-y-6 p-3 sm:p-6">{children}</main>
       </div>
     </div>
   );
