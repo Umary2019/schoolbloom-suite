@@ -3,13 +3,11 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, GraduationCap, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
-import { DEMO_PASSWORD } from "@/services/authService";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { ErrorState } from "@/components/app/states";
 
 export const Route = createFileRoute("/login")({
@@ -31,25 +29,11 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
 });
 
-const DEMO_ACCOUNTS = [
-  { email: "admin@school.demo", label: "Admin (GISS)" },
-  { email: "principal@school.demo", label: "Principal" },
-  { email: "exam@school.demo", label: "Exam Officer" },
-  { email: "bursar@school.demo", label: "Accountant" },
-  { email: "teacher@school.demo", label: "Teacher (Math)" },
-  { email: "teacher.b@school.demo", label: "Teacher (English)" },
-  { email: "formmaster@school.demo", label: "Form Master" },
-  { email: "librarian@school.demo", label: "Librarian" },
-  { email: "parent@school.demo", label: "Parent" },
-  { email: "student@school.demo", label: "Student" },
-  { email: "schoolb.user@school.demo", label: "School B (Kaduna Academy)" },
-];
-
 function LoginPage() {
   const { login, user, ready } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState("admin@school.demo");
-  const [password, setPassword] = useState(DEMO_PASSWORD);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const supabaseConnected = isSupabaseConfigured();
@@ -66,22 +50,6 @@ function LoginPage() {
     setPending(true);
     try {
       const u = await login(email, password);
-      toast.success(`Welcome back, ${u.name}`);
-      navigate({ to: "/dashboard", replace: true });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to sign in.");
-    } finally {
-      setPending(false);
-    }
-  }
-
-  async function quickSignIn(accountEmail: string) {
-    setEmail(accountEmail);
-    setPassword(DEMO_PASSWORD);
-    setError(null);
-    setPending(true);
-    try {
-      const u = await login(accountEmail, DEMO_PASSWORD);
       toast.success(`Welcome back, ${u.name}`);
       navigate({ to: "/dashboard", replace: true });
     } catch (err) {
@@ -136,20 +104,9 @@ function LoginPage() {
 
           <Card>
             <CardHeader className="space-y-1">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-xl">Sign in</CardTitle>
-                {supabaseConnected ? (
-                  <Badge
-                    variant="outline"
-                    className="border-emerald-500/40 text-emerald-600 dark:text-emerald-400 gap-1 text-[11px]"
-                  >
-                    <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Supabase Live
-                  </Badge>
-                ) : null}
-              </div>
+              <CardTitle className="text-xl">Sign in</CardTitle>
               <CardDescription>
-                Enter your account credentials or pick a test account below.
+                Sign in with your institutional email and password to access your dashboard.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -197,30 +154,6 @@ function LoginPage() {
             </CardContent>
           </Card>
 
-          <div className="rounded-lg border bg-card p-4">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-medium">One-Click Test Accounts</p>
-              <span className="text-xs font-mono text-muted-foreground">{DEMO_PASSWORD}</span>
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Click any role to authenticate directly with Supabase Auth:
-            </p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {DEMO_ACCOUNTS.map((a) => (
-                <Button
-                  key={a.email}
-                  type="button"
-                  variant={email === a.email ? "default" : "outline"}
-                  size="sm"
-                  disabled={pending}
-                  className="text-xs h-7"
-                  onClick={() => quickSignIn(a.email)}
-                >
-                  {a.label}
-                </Button>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </div>
