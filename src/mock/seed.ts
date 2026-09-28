@@ -428,8 +428,30 @@ export function buildSeed(): Database {
     s.formMasterId = teachers[i % teachers.length].id;
   });
 
-  const students: Student[] = [];
-  const guardians: Guardian[] = [];
+  const guardians: Guardian[] = Array.from({ length: 10 }, (_, i) => ({
+    id: `grd-${i + 1}`,
+    name: i % 2 === 0 ? `Mr. ${LAST[i % LAST.length]} ${LAST[(i + 1) % LAST.length]}` : `Mrs. ${FEMALE_FIRST[i % FEMALE_FIRST.length]} ${LAST[(i + 2) % LAST.length]}`,
+    phone: `+234 80${int(3, 9)} ${int(100, 999)} ${int(1000, 9999)}`,
+    email: `guardian${i + 1}@gombeintl.edu.ng`,
+    relationship: i % 2 === 0 ? "Father" : "Mother",
+    occupation: i % 3 === 0 ? "Civil Servant" : i % 3 === 1 ? "Trader" : "Teacher",
+    notificationPreference: i % 2 === 0 ? "SMS" : "Email",
+    address: `${int(1, 60)} ${pick(["Biu", "Bauchi", "Yola", "Ashaka", "Tudun Wada"])} Road, Gombe`,
+  }));
+
+  const students: Student[] = Array.from({ length: 10 }, (_, i) => ({
+    id: `stu-${i + 1}`,
+    admissionNo: `GISS/2026/${String(1000 + i + 1)}`,
+    firstName: i % 2 === 0 ? pick(MALE_FIRST) : pick(FEMALE_FIRST),
+    lastName: pick(LAST),
+    gender: i % 2 === 0 ? "Male" : "Female",
+    dateOfBirth: `20${int(10, 14)}-0${int(1, 9)}-${int(10, 28)}`,
+    admissionDate: "2026-09-14",
+    classSectionId: sections[i % sections.length].id,
+    guardianId: guardians[i % guardians.length].id,
+    status: "active",
+    address: `${int(1, 60)} ${pick(["Biu", "Bauchi", "Yola", "Ashaka", "Tudun Wada"])} Road, Gombe`,
+  }));
 
   // Assessment scheme
   const schemes: AssessmentScheme[] = [
