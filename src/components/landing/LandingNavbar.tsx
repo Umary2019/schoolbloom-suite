@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { GraduationCap, LayoutDashboard, LogIn, Menu, Sparkles, X } from "lucide-react";
+import { GraduationCap, LayoutDashboard, LogIn, Menu, X } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
@@ -22,20 +22,20 @@ export function LandingNavbar({ onRequestDemo, onSignIn }: LandingNavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/85 backdrop-blur-md transition-all">
-      <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand Logo */}
         <div className="flex items-center gap-3">
           <Link
             to="/"
-            className="flex items-center gap-2.5 transition-transform hover:scale-[1.02]"
+            className="flex items-center gap-2.5"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-sm shadow-emerald-500/20">
+            <span className="grid size-9 place-items-center bg-primary text-primary-foreground">
               <GraduationCap className="size-6" />
             </span>
             <div className="flex flex-col">
-              <span className="font-extrabold tracking-tight text-foreground text-lg leading-tight">
-                SchoolBloom<span className="text-emerald-600 dark:text-emerald-400">.</span>
+              <span className="font-display text-base font-bold leading-tight text-foreground">
+                SchoolBloom<span className="text-accent">.</span>
               </span>
               <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground -mt-0.5">
                 School Suite
@@ -78,7 +78,7 @@ export function LandingNavbar({ onRequestDemo, onSignIn }: LandingNavbarProps) {
             <Link to="/dashboard">
               <Button
                 size="sm"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 font-medium"
+               className="gap-2 font-medium"
               >
                 <LayoutDashboard className="size-4" />
                 Go to Dashboard
@@ -90,7 +90,7 @@ export function LandingNavbar({ onRequestDemo, onSignIn }: LandingNavbarProps) {
                 variant="ghost"
                 size="sm"
                 onClick={onSignIn}
-                className="gap-2 font-medium text-foreground hover:text-emerald-600"
+                className="gap-2 font-medium text-foreground hover:text-primary"
               >
                 <LogIn className="size-4" />
                 Sign In
@@ -98,9 +98,8 @@ export function LandingNavbar({ onRequestDemo, onSignIn }: LandingNavbarProps) {
               <Button
                 size="sm"
                 onClick={onRequestDemo}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm shadow-emerald-600/20 gap-1.5"
+                className="bg-accent text-accent-foreground hover:bg-accent/90 font-medium gap-1.5"
               >
-                <Sparkles className="size-3.5" />
                 Request Demo
               </Button>
             </>
@@ -176,7 +175,7 @@ export function LandingNavbar({ onRequestDemo, onSignIn }: LandingNavbarProps) {
                     setMobileMenuOpen(false);
                     onRequestDemo();
                   }}
-                  className="w-full justify-center bg-emerald-600 hover:bg-emerald-700 text-white"
+                   className="w-full justify-center bg-accent text-accent-foreground hover:bg-accent/90"
                 >
                   Request a Demo
                 </Button>
