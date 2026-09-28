@@ -15,7 +15,7 @@ function load(): Database {
   const seed = buildSeed();
   if (typeof window !== "undefined") {
     try {
-      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
     } catch {
       /* ignore */
     }

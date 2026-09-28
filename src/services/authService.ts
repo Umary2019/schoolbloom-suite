@@ -345,6 +345,61 @@ async function triggerSyncCoreData(schoolId?: string): Promise<void> {
 }
 
 export const authService = {
+  async createUserAccount(payload: {
+    name: string;
+    email: string;
+    password: string;
+    role: Role;
+    phone?: string;
+    serviceNumber?: string;
+  }): Promise<User> {
+    const name = payload.name.trim();
+    const email = payload.email.trim().toLowerCase();
+    const password = payload.password.trim();
+    const serviceNumber = payload.serviceNumber?.trim();
+
+    if (!name) throw new Error("User name is required.");
+    if (!email) throw new Error("Email address is required.");
+    if (!password) throw new Error("Password is required.");
+    if (password.length < 8) throw new Error("Password must be at least 8 characters long.");
+
+    if (!isSupabaseConfigured()) {
+      throw new Error("Supabase cloud backend is not configured.");
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          full_name: name,
+          role: payload.role.toUpperCase(),
+          phone: payload.phone?.trim() || "",
+          service_number: serviceNumber || "",
+          school_id: authService.getActiveSchool()?.id ?? undefined,
+        },
+      },
+    });
+
+    if (error) {
+      throw new Error(error.message || "Unable to create user account.");
+    }
+
+    if (!data.user) {
+      throw new Error("The account was not created successfully.");
+    }
+
+    return {
+      id: data.user.id,
+      name,
+      email,
+      role: payload.role,
+      phone: payload.phone?.trim() || undefined,
+      status: "active",
+      serviceNumber: serviceNumber || undefined,
+    };
+  },
+
   async login(email: string, password: string): Promise<User> {
     const trimmedEmail = email.trim().toLowerCase();
 

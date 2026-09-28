@@ -428,61 +428,8 @@ export function buildSeed(): Database {
     s.formMasterId = teachers[i % teachers.length].id;
   });
 
-  // Students + guardians
   const students: Student[] = [];
   const guardians: Guardian[] = [];
-  let sIdx = 0;
-  let gIdx = 0;
-  for (const section of sections) {
-    const count = int(7, 10);
-    for (let i = 0; i < count; i++) {
-      sIdx++;
-      const gender: Student["gender"] = rnd() > 0.5 ? "Male" : "Female";
-      const first = gender === "Male" ? pick(MALE_FIRST) : pick(FEMALE_FIRST);
-      const last = pick(LAST);
-      // ~1 guardian per 1.4 students (siblings share guardians)
-      let guardianId: ID;
-      const sibling = guardians.length > 0 && rnd() < 0.25;
-      if (sibling) {
-        guardianId = guardians[guardians.length - 1].id;
-      } else {
-        gIdx++;
-        const gGender = rnd() > 0.5 ? "Male" : "Female";
-        guardians.push({
-          id: `grd-${gIdx}`,
-          name: `${gGender === "Male" ? pick(MALE_FIRST) : pick(FEMALE_FIRST)} ${last}`,
-          phone: `+234 80${int(3, 9)} ${int(100, 999)} ${int(1000, 9999)}`,
-          email: `guardian${gIdx}@mail.com`,
-          relationship: gGender === "Male" ? "Father" : "Mother",
-          occupation: pick([
-            "Trader",
-            "Civil Servant",
-            "Teacher",
-            "Farmer",
-            "Engineer",
-            "Nurse",
-            "Businessman",
-          ]),
-          notificationPreference: pick(["SMS", "Email", "Both"]),
-          address: `${int(1, 60)} ${pick(["Biu", "Bauchi", "Yola", "Ashaka", "Tudun Wada"])} Road, Gombe`,
-        });
-        guardianId = `grd-${gIdx}`;
-      }
-      students.push({
-        id: `stu-${sIdx}`,
-        admissionNo: `GISS/2026/${String(1000 + sIdx)}`,
-        firstName: first,
-        lastName: last,
-        gender,
-        dateOfBirth: `20${int(10, 14)}-0${int(1, 9)}-${int(10, 28)}`,
-        admissionDate: "2026-09-14",
-        classSectionId: section.id,
-        guardianId,
-        status: rnd() < 0.03 ? "withdrawn" : "active",
-        address: `${int(1, 60)} ${pick(["Biu", "Bauchi", "Yola", "Ashaka"])} Road, Gombe`,
-      });
-    }
-  }
 
   // Assessment scheme
   const schemes: AssessmentScheme[] = [
@@ -639,73 +586,12 @@ export function buildSeed(): Database {
   const users: User[] = [
     {
       id: "usr-1",
-      name: "Abdulrahman Bargazal",
-      email: "admin@school.edu.ng",
+      name: "Umar Abubakar Bargazal",
+      email: "umarkhalifaabubakar0@gmail.com",
       role: "administrator",
       status: "active",
-      phone: "+234 803 441 7720",
-    },
-    {
-      id: "usr-2",
-      name: "Dr. Ibrahim Danjuma",
-      email: "principal@school.edu.ng",
-      role: "principal",
-      status: "active",
-    },
-    {
-      id: "usr-3",
-      name: "Mrs. Hauwa Aliyu",
-      email: "exam@school.edu.ng",
-      role: "exam_officer",
-      status: "active",
-    },
-    {
-      id: "usr-4",
-      name: teachers[0].name,
-      email: "teacher@school.edu.ng",
-      role: "teacher",
-      status: "active",
-      linkedId: teachers[0].id,
-    },
-    {
-      id: "usr-5",
-      name: teachers[2].name,
-      email: "formmaster@school.edu.ng",
-      role: "form_master",
-      status: "active",
-      linkedId: teachers[2].id,
-    },
-    {
-      id: "usr-6",
-      name: guardians[0].name,
-      email: "parent@school.edu.ng",
-      role: "parent",
-      status: "active",
-      linkedId: guardians[0].id,
-    },
-    {
-      id: "usr-7",
-      name: `${students[0].firstName} ${students[0].lastName}`,
-      email: "student@school.edu.ng",
-      role: "student",
-      status: "active",
-      linkedId: students[0].id,
-    },
-    {
-      id: "usr-8",
-      name: "Mal. Adamu Mohammed",
-      email: "bursar@school.edu.ng",
-      role: "accountant",
-      status: "active",
-      phone: "+234 802 334 9901",
-    },
-    {
-      id: "usr-9",
-      name: "Mrs. Fatima Kabir",
-      email: "librarian@school.edu.ng",
-      role: "librarian",
-      status: "active",
-      phone: "+234 803 556 1122",
+      phone: "+234 806 000 0000",
+      serviceNumber: "GISS/SUPER-ADMIN/001",
     },
   ];
   // The form master user must actually own a class.

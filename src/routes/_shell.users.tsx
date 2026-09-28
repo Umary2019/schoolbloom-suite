@@ -31,6 +31,8 @@ export const Route = createFileRoute("/_shell/users")({
 const blankUser = {
   name: "",
   email: "",
+  serviceNumber: "",
+  password: "",
   role: "teacher" as Role,
   phone: "",
   status: "active" as User["status"],
@@ -64,6 +66,8 @@ function UsersPage() {
     setForm({
       name: u.name,
       email: u.email,
+      serviceNumber: u.serviceNumber || "",
+      password: "",
       role: u.role,
       phone: u.phone || "",
       status: u.status,
@@ -76,6 +80,12 @@ function UsersPage() {
       toast.error("Name and email are required.");
       return;
     }
+
+    if (!editing && (!form.serviceNumber.trim() || !form.password.trim())) {
+      toast.error("New users must include a service number and password.");
+      return;
+    }
+
     setBusy(true);
     try {
       if (editing) {
@@ -90,7 +100,11 @@ function UsersPage() {
         toast.success("User updated successfully");
         setEditing(null);
       } else {
-        await userService.createUser(form);
+        await userService.createUser({
+          ...form,
+          serviceNumber: form.serviceNumber.trim(),
+          password: form.password,
+        });
         auditService.record({
           userId: currentUser!.id,
           userName: currentUser!.name,
@@ -242,6 +256,28 @@ function UsersPage() {
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />
             </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="u-service-number">Service Number</Label>
+              <Input
+                id="u-service-number"
+                placeholder="GISS/STAFF/001"
+                value={form.serviceNumber}
+                onChange={(e) => setForm({ ...form, serviceNumber: e.target.value })}
+              />
+            </div>
+            {!editing ? (
+              <div className="grid gap-1.5">
+                <Label htmlFor="u-password">Password</Label>
+                <Input
+                  id="u-password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Create a secure password"
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                />
+              </div>
+            ) : null}
             <div className="grid grid-cols-2 gap-3">
               <div className="grid gap-1.5">
                 <Label>Role</Label>

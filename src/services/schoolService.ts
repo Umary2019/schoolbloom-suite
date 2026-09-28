@@ -232,12 +232,28 @@ export const userService = {
     });
   },
 
-  async createUser(data: Omit<User, "id">) {
-    const id = await userRepository.createUser(data);
-    mutate((db) => {
-      db.users.push({ ...data, id });
+  async createUser(data: Omit<User, "id"> & { password?: string }) {
+    if (!data.password) {
+      throw new Error("A password is required to create a user account.");
+    }
+
+    const user = await authService.createUserAccount({
+      name: data.name,
+      email: data.email,
+      password: data.password,
+      role: data.role,
+      phone: data.phone,
+      serviceNumber: data.serviceNumber,
     });
-    return id;
+
+    mutate((db) => {
+      db.users = [
+        ...db.users.filter((u) => u.email.toLowerCase() !== user.email.toLowerCase()),
+        user,
+      ];
+    });
+
+    return user.id;
   },
 };
 

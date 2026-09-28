@@ -47,6 +47,7 @@ export interface User {
   role: Role;
   phone?: string | undefined;
   status: "active" | "suspended";
+  serviceNumber?: string | undefined;
   /** Linked domain record (teacher.id, guardian.id or student.id) */
   linkedId?: ID | undefined;
   lastLogin?: string | undefined;
