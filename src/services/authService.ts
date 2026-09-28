@@ -1,7 +1,6 @@
 /**
- * Hybrid Authentication Service:
+ * Authentication Service:
  * - Direct real-time Supabase Auth with RLS-backed profile & membership resolution
- * - Offline / Demo fallback accounts for quick local development & review
  * - Multi-tenant school context and role resolution
  */
 import { delay, getDb } from "@/lib/db";
@@ -9,7 +8,6 @@ import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
 import type { Role, User } from "@/types";
 
 export const SESSION_KEY = "giss-sms-session-v1";
-export const DEMO_PASSWORD = "Password123!";
 
 export interface AuthProfile {
   id: string;
@@ -36,7 +34,7 @@ export interface ActiveMembershipContext {
 
 interface StoredSession {
   userId: string;
-  authType: "supabase" | "demo";
+  authType: "supabase";
   user?: User;
   school?: ActiveSchoolContext;
   membership?: ActiveMembershipContext;
@@ -79,7 +77,7 @@ export function mapDbRoleToFrontendRole(dbRole: string | null | undefined): Role
 let cachedUser: User | null = null;
 let cachedSchool: ActiveSchoolContext | null = null;
 let cachedMembership: ActiveMembershipContext | null = null;
-let currentAuthMode: "supabase" | "demo" = "supabase";
+let currentAuthMode: "supabase" = "supabase";
 
 type AuthListener = (
   user: User | null,
@@ -107,7 +105,7 @@ function saveSessionCache(
   user: User,
   school: ActiveSchoolContext | null,
   membership: ActiveMembershipContext | null,
-  authType: "supabase" | "demo",
+  authType: "supabase",
 ) {
   if (typeof window === "undefined") return;
   try {
@@ -347,10 +345,6 @@ async function triggerSyncCoreData(schoolId?: string): Promise<void> {
 }
 
 export const authService = {
-  demoUsers(): User[] {
-    return [];
-  },
-
   async login(email: string, password: string): Promise<User> {
     const trimmedEmail = email.trim().toLowerCase();
 
@@ -403,12 +397,6 @@ export const authService = {
       }
       throw new Error("Authentication failed.");
     }
-  },
-
-  loginDemo(_demoUser?: User): User {
-    throw new Error(
-      "Demo mode is disabled in production runtime. All accounts authenticate against Supabase.",
-    );
   },
 
   async logout(): Promise<void> {
@@ -510,12 +498,8 @@ export const authService = {
     return null;
   },
 
-  getAuthMode(): "supabase" | "demo" {
+  getAuthMode(): "supabase" {
     return "supabase";
-  },
-
-  isDemoMode(): boolean {
-    return false;
   },
 
   onAuthStateChange(

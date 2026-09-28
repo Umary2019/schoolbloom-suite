@@ -1,6 +1,6 @@
 /**
- * What each signed-in user may see. UI-level scoping for the demo only —
- * the future backend must apply the same rules to every query.
+ * What each signed-in user may see. UI-level scoping is applied in the client
+ * alongside the backend enforcement for each authenticated school context.
  */
 import { getDb } from "@/lib/db";
 import type { ClassSection, ID, Student, User } from "@/types";

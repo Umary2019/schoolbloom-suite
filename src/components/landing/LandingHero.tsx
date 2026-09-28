@@ -12,11 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 interface LandingHeroProps {
-  onRequestDemo: () => void;
   onSignIn: () => void;
 }
 
-export function LandingHero({ onRequestDemo, onSignIn }: LandingHeroProps) {
+export function LandingHero({ onSignIn }: LandingHeroProps) {
   return (
     <section className="relative overflow-hidden pt-12 pb-20 md:pt-20 md:pb-28 lg:pt-24 lg:pb-32 bg-gradient-to-b from-background via-emerald-500/[0.03] to-background">
       {/* Decorative gradient blur backdrop */}
@@ -54,10 +53,10 @@ export function LandingHero({ onRequestDemo, onSignIn }: LandingHeroProps) {
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <Button
               size="lg"
-              onClick={onRequestDemo}
+              onClick={onSignIn}
               className="w-full sm:w-auto h-12 px-8 text-base bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/25 transition-all hover:scale-[1.02]"
             >
-              Request a Guided Demo
+              Access School Portal
               <ArrowRight className="ml-2 size-4" />
             </Button>
             <Button
@@ -66,7 +65,7 @@ export function LandingHero({ onRequestDemo, onSignIn }: LandingHeroProps) {
               onClick={onSignIn}
               className="w-full sm:w-auto h-12 px-7 text-base font-medium border-border/80 hover:bg-muted"
             >
-              Explore Live Portal
+              Sign In
             </Button>
           </div>
 
@@ -105,7 +104,7 @@ export function LandingHero({ onRequestDemo, onSignIn }: LandingHeroProps) {
                 className="text-[11px] gap-1 text-emerald-600 dark:text-emerald-400"
               >
                 <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Demo Session
+                Live School System
               </Badge>
             </div>
           </div>

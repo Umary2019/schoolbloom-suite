@@ -5,11 +5,10 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 
 interface LandingNavbarProps {
-  onRequestDemo: () => void;
   onSignIn: () => void;
 }
 
-export function LandingNavbar({ onRequestDemo, onSignIn }: LandingNavbarProps) {
+export function LandingNavbar({ onSignIn }: LandingNavbarProps) {
   const { user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -97,11 +96,11 @@ export function LandingNavbar({ onRequestDemo, onSignIn }: LandingNavbarProps) {
               </Button>
               <Button
                 size="sm"
-                onClick={onRequestDemo}
+                onClick={onSignIn}
                 className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm shadow-emerald-600/20 gap-1.5"
               >
                 <Sparkles className="size-3.5" />
-                Request Demo
+                Get Started
               </Button>
             </>
           )}
@@ -174,11 +173,11 @@ export function LandingNavbar({ onRequestDemo, onSignIn }: LandingNavbarProps) {
                 <Button
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    onRequestDemo();
+                    onSignIn();
                   }}
                   className="w-full justify-center bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
-                  Request a Demo
+                  Get Started
                 </Button>
               </>
             )}

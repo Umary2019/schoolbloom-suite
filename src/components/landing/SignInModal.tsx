@@ -3,7 +3,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { GraduationCap, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
-import { isSupabaseConfigured } from "@/lib/supabase/client";
 import {
   Dialog,
   DialogContent,
@@ -14,7 +13,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 
 interface SignInModalProps {
   open: boolean;
@@ -28,7 +26,6 @@ export function SignInModal({ open, onOpenChange }: SignInModalProps) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  const supabaseConnected = isSupabaseConfigured();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -57,15 +54,6 @@ export function SignInModal({ open, onOpenChange }: SignInModalProps) {
               </span>
               <span className="font-bold text-base">SchoolBloom Suite</span>
             </div>
-            {supabaseConnected ? (
-              <Badge
-                variant="outline"
-                className="border-emerald-500/40 text-emerald-600 dark:text-emerald-400 gap-1 text-[11px]"
-              >
-                <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Supabase Live
-              </Badge>
-            ) : null}
           </div>
           <DialogTitle className="text-xl font-bold">Sign In to School Portal</DialogTitle>
           <DialogDescription>
@@ -87,7 +75,7 @@ export function SignInModal({ open, onOpenChange }: SignInModalProps) {
             <Input
               id="modal-email"
               type="email"
-              placeholder="user@school.demo"
+              placeholder="name@school.edu.ng"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required

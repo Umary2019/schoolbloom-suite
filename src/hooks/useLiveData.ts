@@ -18,8 +18,7 @@ export function useHydrated() {
 
 /**
  * Reads derived data from the service layer.
- * Returns a loading flag until the browser has hydrated, because the demo
- * repository lives in localStorage.
+ * Returns a loading flag until the browser has hydrated after the app shell mounts.
  */
 export function useLiveData<T>(
   selector: () => T,

@@ -2,11 +2,10 @@ import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface LandingCTAProps {
-  onRequestDemo: () => void;
   onSignIn: () => void;
 }
 
-export function LandingCTA({ onRequestDemo, onSignIn }: LandingCTAProps) {
+export function LandingCTA({ onSignIn }: LandingCTAProps) {
   return (
     <section className="py-20 lg:py-24 bg-gradient-to-br from-emerald-900 via-teal-900 to-emerald-950 text-white relative overflow-hidden">
       {/* Decorative background glow */}
@@ -33,10 +32,10 @@ export function LandingCTA({ onRequestDemo, onSignIn }: LandingCTAProps) {
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
           <Button
             size="lg"
-            onClick={onRequestDemo}
+            onClick={onSignIn}
             className="w-full sm:w-auto h-12 px-8 text-base bg-white text-emerald-900 hover:bg-emerald-50 font-bold shadow-lg transition-transform hover:scale-[1.02]"
           >
-            Request a Guided Demo
+            Open the Portal
             <ArrowRight className="ml-2 size-4 text-emerald-900" />
           </Button>
           <Button
@@ -45,7 +44,7 @@ export function LandingCTA({ onRequestDemo, onSignIn }: LandingCTAProps) {
             onClick={onSignIn}
             className="w-full sm:w-auto h-12 px-8 text-base font-semibold border-emerald-400/40 text-white hover:bg-emerald-800/50"
           >
-            Sign In / Test Drive
+            Sign In
           </Button>
         </div>
 

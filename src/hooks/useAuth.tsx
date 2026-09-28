@@ -22,7 +22,7 @@ export interface AuthValue {
   hasRole: (...roles: Role[]) => boolean;
   activeSchool: ActiveSchoolContext | null;
   membership: ActiveMembershipContext | null;
-  authMode: "supabase" | "demo";
+  authMode: "supabase";
   refreshUser: () => Promise<User | null>;
 }
 
@@ -36,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [membership, setMembership] = useState<ActiveMembershipContext | null>(() =>
     authService.getActiveMembership(),
   );
-  const [authMode, setAuthMode] = useState<"supabase" | "demo">(() => authService.getAuthMode());
+  const [authMode, setAuthMode] = useState<"supabase">(() => authService.getAuthMode());
   const [ready, setReady] = useState(false);
 
   useEffect(() => {

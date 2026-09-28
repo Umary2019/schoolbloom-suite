@@ -35,8 +35,8 @@ Hauwa,Yakubu,Female,2014-08-15,JSS 1A,Hajiya Maryam Yakubu,+234 802 333 4455
 Kabiru,Usman,Male,2013-11-20,JSS 1B,Mal. Usman Danladi,+234 806 555 6677`;
 
 const SAMPLE_TEACHERS_CSV = `Name,Gender,Email,Phone,Qualification
-Mal. Sani Aliyu,Male,sani.aliyu@school.demo,+234 803 999 1122,B.Sc Mathematics
-Mrs. Grace Okoro,Female,grace.okoro@school.demo,+234 802 888 3344,B.A English & Literature`;
+Mal. Sani Aliyu,Male,sani.aliyu@school.edu.ng,+234 803 999 1122,B.Sc Mathematics
+Mrs. Grace Okoro,Female,grace.okoro@school.edu.ng,+234 802 888 3344,B.A English & Literature`;
 
 interface ParsedRow {
   index: number;

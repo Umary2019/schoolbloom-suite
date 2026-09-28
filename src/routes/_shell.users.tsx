@@ -237,7 +237,7 @@ function UsersPage() {
               <Input
                 id="u-email"
                 type="email"
-                placeholder="user@school.demo"
+                placeholder="name@school.edu.ng"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
               />

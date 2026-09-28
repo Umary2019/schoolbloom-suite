@@ -10,12 +10,10 @@ import { LandingShowcases } from "./LandingShowcases";
 import { LandingFAQ } from "./LandingFAQ";
 import { LandingCTA } from "./LandingCTA";
 import { LandingFooter } from "./LandingFooter";
-import { RequestDemoModal } from "./RequestDemoModal";
 import { SignInModal } from "./SignInModal";
 
 export function LandingPage() {
   const { user, ready } = useAuth();
-  const [demoModalOpen, setDemoModalOpen] = useState(false);
   const [signInModalOpen, setSignInModalOpen] = useState(false);
 
   return (
@@ -38,32 +36,22 @@ export function LandingPage() {
       )}
 
       {/* Sticky Header Navigation */}
-      <LandingNavbar
-        onRequestDemo={() => setDemoModalOpen(true)}
-        onSignIn={() => setSignInModalOpen(true)}
-      />
+      <LandingNavbar onSignIn={() => setSignInModalOpen(true)} />
 
       {/* Main Content Sections */}
       <main className="flex-1">
-        <LandingHero
-          onRequestDemo={() => setDemoModalOpen(true)}
-          onSignIn={() => setSignInModalOpen(true)}
-        />
+        <LandingHero onSignIn={() => setSignInModalOpen(true)} />
         <LandingProblemSolution />
         <LandingCoreFeatures />
         <LandingShowcases />
         <LandingFAQ />
-        <LandingCTA
-          onRequestDemo={() => setDemoModalOpen(true)}
-          onSignIn={() => setSignInModalOpen(true)}
-        />
+        <LandingCTA onSignIn={() => setSignInModalOpen(true)} />
       </main>
 
       {/* Footer */}
       <LandingFooter />
 
-      {/* Modals */}
-      <RequestDemoModal open={demoModalOpen} onOpenChange={setDemoModalOpen} />
+      {/* Modal */}
       <SignInModal open={signInModalOpen} onOpenChange={setSignInModalOpen} />
     </div>
   );
