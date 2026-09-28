@@ -86,9 +86,9 @@ export function LandingHero({ onSignIn }: LandingHeroProps) {
           </div>
         </div>
 
-        {/* Product Visual Mockup */}
+        {/* Product Preview */}
         <div className="mt-12 lg:mt-16 relative mx-auto max-w-5xl rounded-2xl border border-border/80 bg-card/60 p-2 sm:p-4 shadow-2xl backdrop-blur-xl">
-          {/* Mockup Topbar */}
+          {/* System Topbar */}
           <div className="flex items-center justify-between border-b border-border/60 pb-3 px-3">
             <div className="flex items-center gap-2">
               <span className="size-3 rounded-full bg-red-400/80" />
@@ -109,7 +109,7 @@ export function LandingHero({ onSignIn }: LandingHeroProps) {
             </div>
           </div>
 
-          {/* Mockup Dashboard Content */}
+          {/* Dashboard Content */}
           <div className="p-3 sm:p-6 space-y-5 bg-background/50 rounded-xl mt-2">
             {/* School Header Banner */}
             <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-xl bg-gradient-to-r from-emerald-950/10 via-teal-950/5 to-transparent border border-emerald-500/20">

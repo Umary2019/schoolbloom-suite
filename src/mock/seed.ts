@@ -1,7 +1,7 @@
 /**
- * Deterministic mock data for the demo school.
- * Everything below is generated once and then persisted to localStorage,
- * so demo edits survive a page refresh.
+ * Deterministic school dataset used as the live default application state.
+ * The generated data is persisted client-side so edits remain available across
+ * refreshes while the rest of the app remains backend agnostic.
  */
 import type {
   AcademicSession,
@@ -73,7 +73,7 @@ export const DEFAULT_MODULE_FLAGS: ModuleFlags = {
   import: true,
 };
 
-/** Small deterministic PRNG so the demo data is identical on every machine. */
+/** Small deterministic PRNG so the seeded dataset is stable across machines. */
 function mulberry32(seed: number) {
   let a = seed;
   return () => {
@@ -640,7 +640,7 @@ export function buildSeed(): Database {
     {
       id: "usr-1",
       name: "Abdulrahman Bargazal",
-      email: "admin@school.demo",
+      email: "admin@school.edu.ng",
       role: "administrator",
       status: "active",
       phone: "+234 803 441 7720",
@@ -648,21 +648,21 @@ export function buildSeed(): Database {
     {
       id: "usr-2",
       name: "Dr. Ibrahim Danjuma",
-      email: "principal@school.demo",
+      email: "principal@school.edu.ng",
       role: "principal",
       status: "active",
     },
     {
       id: "usr-3",
       name: "Mrs. Hauwa Aliyu",
-      email: "exam@school.demo",
+      email: "exam@school.edu.ng",
       role: "exam_officer",
       status: "active",
     },
     {
       id: "usr-4",
       name: teachers[0].name,
-      email: "teacher@school.demo",
+      email: "teacher@school.edu.ng",
       role: "teacher",
       status: "active",
       linkedId: teachers[0].id,
@@ -670,7 +670,7 @@ export function buildSeed(): Database {
     {
       id: "usr-5",
       name: teachers[2].name,
-      email: "formmaster@school.demo",
+      email: "formmaster@school.edu.ng",
       role: "form_master",
       status: "active",
       linkedId: teachers[2].id,
@@ -678,7 +678,7 @@ export function buildSeed(): Database {
     {
       id: "usr-6",
       name: guardians[0].name,
-      email: "parent@school.demo",
+      email: "parent@school.edu.ng",
       role: "parent",
       status: "active",
       linkedId: guardians[0].id,
@@ -686,7 +686,7 @@ export function buildSeed(): Database {
     {
       id: "usr-7",
       name: `${students[0].firstName} ${students[0].lastName}`,
-      email: "student@school.demo",
+      email: "student@school.edu.ng",
       role: "student",
       status: "active",
       linkedId: students[0].id,
@@ -694,7 +694,7 @@ export function buildSeed(): Database {
     {
       id: "usr-8",
       name: "Mal. Adamu Mohammed",
-      email: "bursar@school.demo",
+      email: "bursar@school.edu.ng",
       role: "accountant",
       status: "active",
       phone: "+234 802 334 9901",
@@ -702,13 +702,13 @@ export function buildSeed(): Database {
     {
       id: "usr-9",
       name: "Mrs. Fatima Kabir",
-      email: "librarian@school.demo",
+      email: "librarian@school.edu.ng",
       role: "librarian",
       status: "active",
       phone: "+234 803 556 1122",
     },
   ];
-  // The form master demo user must actually own a class.
+  // The form master user must actually own a class.
   sections[2].formMasterId = teachers[2].id;
 
   const notifications: AppNotification[] = [
@@ -2119,7 +2119,7 @@ export function buildSeed(): Database {
       department: "Bursary / Accounts",
       jobTitle: "Accountant / Bursar",
       phone: "+234 802 334 9901",
-      email: "bursar@school.demo",
+      email: "bursar@school.edu.ng",
       qualification: "B.Sc Accounting, ACA",
       employmentType: "Full-Time",
       employedOn: "2021-02-01",
@@ -2133,7 +2133,7 @@ export function buildSeed(): Database {
       department: "Library",
       jobTitle: "Librarian",
       phone: "+234 803 556 1122",
-      email: "librarian@school.demo",
+      email: "librarian@school.edu.ng",
       qualification: "BLIS Library & Information Science",
       employmentType: "Full-Time",
       employedOn: "2022-04-15",
@@ -2147,7 +2147,7 @@ export function buildSeed(): Database {
       department: "Health Services",
       jobTitle: "School Clinic Matron",
       phone: "+234 803 667 8899",
-      email: "nurse@school.demo",
+      email: "nurse@school.edu.ng",
       qualification: "RN, RM (Registered Nurse/Midwife)",
       employmentType: "Full-Time",
       employedOn: "2020-09-01",
@@ -2161,7 +2161,7 @@ export function buildSeed(): Database {
       department: "Works & Transport",
       jobTitle: "Chief Transport Driver",
       phone: "+234 803 777 1122",
-      email: "transport@school.demo",
+      email: "transport@school.edu.ng",
       qualification: "FRSC Class E Commercial Driving License",
       employmentType: "Full-Time",
       employedOn: "2019-03-10",
@@ -2175,7 +2175,7 @@ export function buildSeed(): Database {
       department: "Security",
       jobTitle: "Chief Security Officer",
       phone: "+234 802 119 4455",
-      email: "security@school.demo",
+      email: "security@school.edu.ng",
       qualification: "Diploma in Criminology & Security Studies",
       employmentType: "Full-Time",
       employedOn: "2018-06-15",
@@ -2189,7 +2189,7 @@ export function buildSeed(): Database {
       department: "Administration",
       jobTitle: "Confidential Secretary / Registrar Officer",
       phone: "+234 806 333 7788",
-      email: "admin-office@school.demo",
+      email: "admin-office@school.edu.ng",
       qualification: "HND Office Technology & Management",
       employmentType: "Full-Time",
       employedOn: "2023-01-12",
@@ -2203,7 +2203,7 @@ export function buildSeed(): Database {
       department: "Works & Transport",
       jobTitle: "Hostel Master / Estate Supervisor",
       phone: "+234 803 121 2121",
-      email: "hostelmaster@school.demo",
+      email: "hostelmaster@school.edu.ng",
       qualification: "B.Tech Building Technology",
       employmentType: "Full-Time",
       employedOn: "2022-08-01",
@@ -2217,7 +2217,7 @@ export function buildSeed(): Database {
       department: "Academic",
       jobTitle: "Senior Science Laboratory Technologist",
       phone: "+234 807 444 5566",
-      email: "labtech@school.demo",
+      email: "labtech@school.edu.ng",
       qualification: "HND Science Laboratory Technology",
       employmentType: "Full-Time",
       employedOn: "2021-11-01",

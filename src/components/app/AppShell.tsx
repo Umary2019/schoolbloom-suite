@@ -133,10 +133,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-muted/25">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-sidebar-border bg-sidebar shadow-[0_0_0_1px_rgba(255,255,255,0.02)] lg:flex">
-        <Brand />
-        <div className="border-b border-sidebar-border/80 px-4 pb-3 pt-0">
-          <div className="rounded-xl bg-white/5 px-3 py-2.5">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-sidebar-border bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.18),_transparent_45%),linear-gradient(180deg,#0f172a_0%,#111827_100%)] shadow-[0_0_0_1px_rgba(255,255,255,0.02)] lg:flex">
+        <div className="border-b border-white/10 px-4 py-4">
+          <Brand className="px-0 py-0" />
+        </div>
+        <div className="border-b border-white/10 px-4 pb-3 pt-3">
+          <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 backdrop-blur-sm">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/55">
               active school
             </p>
@@ -149,7 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="lg:pl-72">
-        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border/80 bg-background/80 px-3 backdrop-blur-xl sm:px-6">
+        <header className="no-print sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border/80 bg-background/85 px-3 backdrop-blur-xl sm:px-6">
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation">
@@ -187,7 +189,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             size="icon"
             aria-label="Notifications"
             onClick={() => navigate({ to: "/notifications" })}
-            className="relative"
+            className="relative rounded-full border border-border/80 bg-background shadow-sm"
           >
             <Bell className="size-5" />
             {meta && meta.unread > 0 ? (
@@ -199,8 +201,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="gap-2 px-2">
-                <span className="grid size-8 place-items-center rounded-full bg-primary/10 text-primary ring-1 ring-primary/15">
+              <Button variant="ghost" className="gap-2 rounded-full border border-border/80 bg-background px-2 shadow-sm">
+                <span className="grid size-8 place-items-center rounded-full bg-emerald-600/10 text-emerald-700 ring-1 ring-emerald-500/15 dark:text-emerald-300">
                   <UserRound className="size-4" />
                 </span>
                 <span className="hidden text-left sm:block">

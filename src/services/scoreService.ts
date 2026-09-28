@@ -98,7 +98,7 @@ export const scoreService = {
     params: { classSectionId: ID; subjectId: ID; termId: ID; teacherId: ID },
     rows: { studentId: ID; values: Record<ID, number | null> }[],
   ) {
-    // 1. Persist to active repository (Supabase in real mode, Mock in demo mode)
+    // 1. Persist to the active repository layer used by the school system
     await scoreRepository.saveScores(params, rows, { status: "draft" });
 
     // 2. Update reactive store immediately

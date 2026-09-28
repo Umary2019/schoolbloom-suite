@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { getVersion, subscribe } from "@/lib/db";
 
-/** Re-renders whenever the mock repository changes. */
+/** Re-renders whenever the local application data store changes. */
 export function useDbVersion() {
   return useSyncExternalStore(
     (cb) => subscribe(cb),

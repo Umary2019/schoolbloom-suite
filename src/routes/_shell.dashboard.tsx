@@ -84,7 +84,7 @@ function SchoolDashboard() {
             />
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card>
+            <Card className="border-border/80 shadow-[0_14px_32px_rgba(15,23,42,0.04)]">
               <CardHeader>
                 <CardTitle className="text-base">Attendance trend</CardTitle>
               </CardHeader>
@@ -106,7 +106,7 @@ function SchoolDashboard() {
                 </ResponsiveContainer>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="border-border/80 shadow-[0_14px_32px_rgba(15,23,42,0.04)]">
               <CardHeader>
                 <CardTitle className="text-base">Result processing</CardTitle>
               </CardHeader>
@@ -138,7 +138,7 @@ function SchoolDashboard() {
             </Card>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card>
+            <Card className="border-border/80 shadow-[0_14px_32px_rgba(15,23,42,0.04)]">
               <CardHeader>
                 <CardTitle className="text-base">Score submission progress</CardTitle>
               </CardHeader>
@@ -155,7 +155,7 @@ function SchoolDashboard() {
                 </Button>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="border-border/80 shadow-[0_14px_32px_rgba(15,23,42,0.04)]">
               <CardHeader>
                 <CardTitle className="text-base">Recent activity</CardTitle>
               </CardHeader>

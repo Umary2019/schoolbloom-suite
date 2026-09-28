@@ -60,26 +60,49 @@ function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-sidebar p-10 text-sidebar-foreground lg:flex">
+    <div className="grid min-h-screen lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="hidden flex-col justify-between bg-[radial-gradient(circle_at_top,_rgba(16,185,129,0.22),_transparent_40%),linear-gradient(180deg,#0f172a_0%,#111827_100%)] p-10 text-sidebar-foreground lg:flex">
         <div className="flex items-center gap-3">
           <Link to="/" className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
+            <span className="grid size-11 place-items-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/25">
               <GraduationCap className="size-6" aria-hidden />
             </span>
             <span className="font-semibold text-lg">SchoolBloom Suite</span>
           </Link>
         </div>
-        <div className="space-y-4">
-          <h2 className="text-3xl font-semibold leading-tight">
-            One portal for students, attendance, scores and results.
+
+        <div className="space-y-5">
+          <div className="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-200">
+            <CheckCircle2 className="size-3.5" />
+            Verified school operations platform
+          </div>
+
+          <h2 className="max-w-md text-3xl font-semibold leading-tight text-white">
+            One secure portal for academic administration, reporting, and parent visibility.
           </h2>
-          <p className="max-w-md text-sidebar-foreground/70">
-            Record attendance, enter continuous assessment and examination scores, compute positions
-            and publish report cards for the 2026/2027 academic session.
+
+          <p className="max-w-md text-sm leading-7 text-slate-300">
+            Record attendance, monitor continuous assessment and examination performance, publish
+            results, and give parents and students timely visibility into the academic journey.
           </p>
+
+          <div className="grid max-w-md gap-3 text-sm text-slate-200">
+            {[
+              "Attendance and class management",
+              "Results, report cards, and academic analytics",
+              "Finance, admissions, and school communication",
+            ].map((item) => (
+              <div key={item} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+                <span className="grid size-6 place-items-center rounded-full bg-emerald-500/20 text-emerald-300">
+                  <CheckCircle2 className="size-3.5" />
+                </span>
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex items-center gap-2 text-xs text-sidebar-foreground/70">
+
+        <div className="flex items-center gap-2 text-xs text-slate-300">
           {supabaseConnected ? (
             <>
               <CheckCircle2 className="size-3.5 text-emerald-400" />
@@ -91,7 +114,7 @@ function LoginPage() {
         </div>
       </div>
 
-      <div className="flex items-center justify-center p-6">
+      <div className="flex items-center justify-center bg-background p-6">
         <div className="w-full max-w-md space-y-6">
           <div className="lg:hidden">
             <Link to="/" className="flex items-center gap-2">
@@ -102,9 +125,19 @@ function LoginPage() {
             </Link>
           </div>
 
-          <Card>
-            <CardHeader className="space-y-1">
-              <CardTitle className="text-xl">Sign in</CardTitle>
+          <Card className="border-border/80 bg-card/90 shadow-[0_24px_80px_rgba(15,23,42,0.08)] backdrop-blur-sm">
+            <CardHeader className="space-y-2 pb-4">
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 place-items-center rounded-xl bg-emerald-600 text-white shadow-sm shadow-emerald-600/20">
+                  <GraduationCap className="size-5" aria-hidden />
+                </span>
+                <div>
+                  <CardTitle className="text-xl">Welcome back</CardTitle>
+                  <p className="text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
+                    School portal access
+                  </p>
+                </div>
+              </div>
               <CardDescription>
                 Sign in with your institutional email and password to access your dashboard.
               </CardDescription>

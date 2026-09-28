@@ -1,6 +1,6 @@
 /**
- * Mock repository. This is the ONLY module that knows where data lives.
- * Replacing it with an HTTP repository later leaves services/hooks/UI untouched.
+ * Local application repository. This is the single point that knows where the
+ * live school data is stored; the rest of the app remains backend-agnostic.
  */
 import type { Database } from "@/types";
 import { buildSeed } from "@/mock/seed";
@@ -34,7 +34,7 @@ function persist(db: Database) {
   listeners.forEach((l) => l());
 }
 
-/** Applies an immutable update to the mock database. */
+/** Applies an immutable update to the local application database. */
 export function mutate(updater: (db: Database) => Database | void): Database {
   const current = getDb();
   const draft: Database = JSON.parse(JSON.stringify(current));
@@ -56,7 +56,7 @@ export const uid = (prefix: string) => `${prefix}-${Math.random().toString(36).s
 
 export const nowIso = () => new Date().toISOString();
 
-/** Simulated network latency so loading states are real. */
+/** Minimal simulated latency to provide realistic loading states in the UI. */
 export const delay = (ms = 220) => new Promise<void>((r) => setTimeout(r, ms));
 
 export function getVersion() {

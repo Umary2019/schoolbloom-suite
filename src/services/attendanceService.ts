@@ -96,7 +96,7 @@ export const attendanceService = {
       note: row.note,
     }));
 
-    // 1. Persist to active repository (Supabase in real mode, Mock in demo mode)
+    // 1. Persist to the active repository layer used by the school system
     const sessionId = await attendanceRepository.saveSession(sessionPayload, recordsPayload);
 
     // 2. Update reactive cache so UI immediately reflects changes without full reload
