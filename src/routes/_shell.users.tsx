@@ -116,6 +116,9 @@ function UsersPage() {
         setCreating(false);
       }
       refresh();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unable to save user.";
+      toast.error(message);
     } finally {
       setBusy(false);
     }

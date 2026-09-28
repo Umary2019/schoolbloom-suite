@@ -14,6 +14,11 @@ const SUPABASE_KEY =
     (process.env?.["VITE_SUPABASE_PUBLISHABLE_KEY"] || process.env?.["VITE_SUPABASE_ANON_KEY"])) ||
   "sb_publishable_odgXaRw7UcaNI0LqpYRosg_eHbBtjai";
 
+const SUPABASE_SERVICE_ROLE_KEY =
+  (typeof import.meta !== "undefined" && import.meta.env?.["SUPABASE_SERVICE_ROLE_KEY"]) ||
+  (typeof process !== "undefined" && process.env?.["SUPABASE_SERVICE_ROLE_KEY"]) ||
+  "";
+
 let clientInstance: SupabaseClient<Database> | null = null;
 
 export function getSupabase(): SupabaseClient<Database> {
@@ -29,10 +34,23 @@ export function getSupabase(): SupabaseClient<Database> {
   return clientInstance;
 }
 
+export function getSupabaseAdminClient(): SupabaseClient<Database> | null {
+  if (typeof window !== "undefined") return null;
+  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) return null;
+
+  return createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+}
+
 export const supabase = getSupabase();
 
 export function isSupabaseConfigured(): boolean {
   return Boolean(SUPABASE_URL && SUPABASE_KEY);
 }
 
-export { SUPABASE_URL, SUPABASE_KEY };
+export { SUPABASE_URL, SUPABASE_KEY, SUPABASE_SERVICE_ROLE_KEY };

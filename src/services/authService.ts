@@ -4,7 +4,11 @@
  * - Multi-tenant school context and role resolution
  */
 import { delay, getDb } from "@/lib/db";
-import { isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import {
+  getSupabaseAdminClient,
+  isSupabaseConfigured,
+  supabase,
+} from "@/lib/supabase/client";
 import type { Role, User } from "@/types";
 
 export const SESSION_KEY = "giss-sms-session-v1";
@@ -78,6 +82,7 @@ let cachedUser: User | null = null;
 let cachedSchool: ActiveSchoolContext | null = null;
 let cachedMembership: ActiveMembershipContext | null = null;
 let currentAuthMode: "supabase" = "supabase";
+const signupCooldownMap = new Map<string, number>();
 
 type AuthListener = (
   user: User | null,
@@ -367,6 +372,21 @@ export const authService = {
       throw new Error("Supabase cloud backend is not configured.");
     }
 
+    const existingLocalUser = getDb().users.find(
+      (user) => user.email.toLowerCase() === email,
+    );
+    if (existingLocalUser) {
+      throw new Error("A user account with this email already exists. Please use a different email.");
+    }
+
+    const now = Date.now();
+    const previousAttempt = signupCooldownMap.get(email);
+    if (previousAttempt && now - previousAttempt < 60_000) {
+      throw new Error(
+        "This email is temporarily rate-limited by Supabase. Please wait a minute and try again or use another email.",
+      );
+    }
+
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -382,12 +402,26 @@ export const authService = {
     });
 
     if (error) {
+      const message = String(error.message || "").toLowerCase();
+      if (error.status === 429 || message.includes("rate limit") || message.includes("email rate limit")) {
+        signupCooldownMap.set(email, now);
+        throw new Error(
+          "Supabase is temporarily rate-limiting new signups for this email. Please wait a few minutes or use a different email address.",
+        );
+      }
+
+      if (message.includes("already registered") || message.includes("already exists")) {
+        throw new Error("A user account with this email already exists. Please use a different email.");
+      }
+
       throw new Error(error.message || "Unable to create user account.");
     }
 
     if (!data.user) {
       throw new Error("The account was not created successfully.");
     }
+
+    signupCooldownMap.set(email, now);
 
     return {
       id: data.user.id,
