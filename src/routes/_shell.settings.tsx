@@ -432,8 +432,14 @@ function SchoolSettingsPage() {
                     onClick={async () => {
                       setBusy(true);
                       try {
-                        await syncCoreDataFromSupabase(schoolForm.id);
-                        toast.success("All school records synchronized from Supabase Cloud");
+                        const report = await syncCoreDataFromSupabase(schoolForm.id);
+                        if (report.failed > 0) {
+                          toast.warning(
+                            `${report.succeeded} modules synchronized; ${report.failed} failed. Existing local data was preserved for failed modules.`,
+                          );
+                        } else {
+                          toast.success("All school records synchronized from Supabase Cloud");
+                        }
                       } catch (err) {
                         toast.error(err instanceof Error ? err.message : "Sync failed");
                       } finally {

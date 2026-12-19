@@ -430,7 +430,10 @@ export function buildSeed(): Database {
 
   const guardians: Guardian[] = Array.from({ length: 10 }, (_, i) => ({
     id: `grd-${i + 1}`,
-    name: i % 2 === 0 ? `Mr. ${LAST[i % LAST.length]} ${LAST[(i + 1) % LAST.length]}` : `Mrs. ${FEMALE_FIRST[i % FEMALE_FIRST.length]} ${LAST[(i + 2) % LAST.length]}`,
+    name:
+      i % 2 === 0
+        ? `Mr. ${LAST[i % LAST.length]} ${LAST[(i + 1) % LAST.length]}`
+        : `Mrs. ${FEMALE_FIRST[i % FEMALE_FIRST.length]} ${LAST[(i + 2) % LAST.length]}`,
     phone: `+234 80${int(3, 9)} ${int(100, 999)} ${int(1000, 9999)}`,
     email: `guardian${i + 1}@gombeintl.edu.ng`,
     relationship: i % 2 === 0 ? "Father" : "Mother",

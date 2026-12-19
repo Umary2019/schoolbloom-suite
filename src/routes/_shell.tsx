@@ -1,10 +1,21 @@
-import { Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { authService } from "@/services/authService";
+import { canAccess } from "@/lib/nav";
 
 export const Route = createFileRoute("/_shell")({
+  beforeLoad: async ({ location }) => {
+    const user = await authService.resolveInitialUser();
+    if (!user) {
+      throw redirect({ to: "/login", replace: true });
+    }
+    if (!canAccess(user.role, location.pathname)) {
+      throw redirect({ to: "/dashboard", replace: true });
+    }
+  },
   component: ShellLayout,
 });
 
@@ -26,10 +37,10 @@ function ShellLayout() {
 
   if (!ready || !user || user.status === "suspended") {
     return (
-      <div className="grid min-h-screen place-items-center text-sm text-muted-foreground">
-        <div className="flex flex-col items-center gap-2">
-          <div className="size-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <span>Loading your workspace…</span>
+      <div className="grid min-h-screen place-items-center bg-[#07162f] text-sm text-blue-100">
+        <div className="flex flex-col items-center gap-3">
+          <div className="size-8 animate-spin rounded-full border-2 border-amber-300/30 border-t-amber-300" />
+          <span>Loading your SchoolBloom workspace…</span>
         </div>
       </div>
     );

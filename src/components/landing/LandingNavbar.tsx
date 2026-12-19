@@ -21,7 +21,7 @@ export function LandingNavbar({ onSignIn }: LandingNavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/85 backdrop-blur-md transition-all">
+    <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/92 backdrop-blur-xl transition-all">
       <div className="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Brand Logo */}
         <div className="flex items-center gap-3">
@@ -29,12 +29,12 @@ export function LandingNavbar({ onSignIn }: LandingNavbarProps) {
             to="/"
             className="flex items-center gap-2.5 transition-transform hover:scale-[1.02]"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white shadow-sm shadow-emerald-500/20">
+            <span className="grid size-10 place-items-center rounded-xl border border-amber-300/30 bg-[#07162f] text-amber-300 shadow-sm">
               <GraduationCap className="size-6" />
             </span>
             <div className="flex flex-col">
-              <span className="font-extrabold tracking-tight text-foreground text-lg leading-tight">
-                SchoolBloom<span className="text-emerald-600 dark:text-emerald-400">.</span>
+              <span className="font-semibold tracking-tight text-foreground text-lg leading-tight">
+                SchoolBloom
               </span>
               <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground -mt-0.5">
                 School Suite
@@ -77,7 +77,7 @@ export function LandingNavbar({ onSignIn }: LandingNavbarProps) {
             <Link to="/dashboard">
               <Button
                 size="sm"
-                className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 font-medium"
+                className="bg-[#07162f] hover:bg-[#10284e] text-white gap-2 font-medium"
               >
                 <LayoutDashboard className="size-4" />
                 Go to Dashboard
@@ -89,7 +89,7 @@ export function LandingNavbar({ onSignIn }: LandingNavbarProps) {
                 variant="ghost"
                 size="sm"
                 onClick={onSignIn}
-                className="gap-2 font-medium text-foreground hover:text-emerald-600"
+                className="gap-2 font-medium text-foreground"
               >
                 <LogIn className="size-4" />
                 Sign In
@@ -97,7 +97,7 @@ export function LandingNavbar({ onSignIn }: LandingNavbarProps) {
               <Button
                 size="sm"
                 onClick={onSignIn}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium shadow-sm shadow-emerald-600/20 gap-1.5"
+                className="rounded-full bg-amber-300 hover:bg-amber-200 text-[#17233a] font-semibold shadow-sm gap-1.5"
               >
                 <Sparkles className="size-3.5" />
                 Get Started

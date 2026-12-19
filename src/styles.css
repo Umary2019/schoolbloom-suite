@@ -140,6 +140,68 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    background-image:
+      radial-gradient(
+        circle at 100% 0%,
+        color-mix(in oklch, var(--primary) 7%, transparent),
+        transparent 28rem
+      ),
+      radial-gradient(
+        circle at 0% 100%,
+        color-mix(in oklch, var(--primary) 4%, transparent),
+        transparent 24rem
+      );
+  }
+
+  h1,
+  h2 {
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  main [data-slot="card"] {
+    border-radius: 1rem;
+  }
+
+  main button,
+  main [role="button"] {
+    transition:
+      transform 160ms ease,
+      box-shadow 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  main button:active,
+  main [role="button"]:active {
+    transform: translateY(1px);
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 22%, transparent);
+  }
+
+  [data-slot="card"] {
+    border-color: color-mix(in oklch, var(--border) 86%, transparent);
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.025),
+      0 14px 38px rgba(15, 23, 42, 0.045);
+  }
+
+  [data-slot="card"] [data-slot="card-header"] {
+    padding-bottom: 0.75rem;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background: color-mix(in oklch, var(--muted-foreground) 30%, transparent);
+    background-clip: padding-box;
   }
 }
 
@@ -153,5 +215,100 @@
   }
   body {
     background: #fff !important;
+  }
+}
+
+/* Shared premium application surfaces. These rules keep operational routes
+   visually consistent even before each route receives a bespoke redesign. */
+main [data-slot="table-container"] {
+  border: 1px solid color-mix(in oklch, var(--border) 78%, transparent);
+  border-radius: 0.85rem;
+  overflow: hidden;
+}
+
+main [data-slot="table"] thead {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--primary) 6%, var(--muted)),
+    var(--muted)
+  );
+}
+
+main [data-slot="table"] th {
+  color: var(--foreground);
+  font-size: 0.72rem;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+main [data-slot="table"] tbody tr {
+  transition: background-color 140ms ease;
+}
+
+main [data-slot="table"] tbody tr:hover {
+  background: color-mix(in oklch, var(--primary) 4%, transparent);
+}
+
+main input:not([type="checkbox"]):not([type="radio"]),
+main textarea,
+main [role="combobox"] {
+  border-radius: 0.65rem;
+}
+
+@media (max-width: 640px) {
+  main [data-slot="table-container"] {
+    border-radius: 0.65rem;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  main [data-slot="card"] {
+    border-radius: 0.85rem;
+  }
+
+  main [role="dialog"],
+  [role="dialog"] {
+    max-height: calc(100dvh - 1rem);
+    overflow-y: auto;
+  }
+
+  main form {
+    min-width: 0;
+  }
+
+  main input,
+  main textarea,
+  main button,
+  main [role="combobox"] {
+    max-width: 100%;
+  }
+
+  main .overflow-x-auto,
+  main [data-slot="table-container"] {
+    overscroll-behavior-x: contain;
+  }
+}
+
+@media (max-width: 1024px) {
+  main {
+    overflow-x: hidden;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  main [data-slot="table-container"] {
+    overflow-x: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

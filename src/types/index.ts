@@ -17,6 +17,35 @@ export type Role =
   | "accountant"
   | "librarian";
 
+export type DatabaseRole =
+  | "SUPER_ADMIN"
+  | "SCHOOL_ADMIN"
+  | "PRINCIPAL"
+  | "EXAM_OFFICER"
+  | "TEACHER"
+  | "FORM_MASTER"
+  | "PARENT"
+  | "STUDENT"
+  | "ACCOUNTANT"
+  | "LIBRARIAN";
+
+export const DATABASE_ROLES: readonly DatabaseRole[] = [
+  "SUPER_ADMIN",
+  "SCHOOL_ADMIN",
+  "PRINCIPAL",
+  "EXAM_OFFICER",
+  "TEACHER",
+  "FORM_MASTER",
+  "PARENT",
+  "STUDENT",
+  "ACCOUNTANT",
+  "LIBRARIAN",
+] as const;
+
+export function isDatabaseRole(value: unknown): value is DatabaseRole {
+  return typeof value === "string" && DATABASE_ROLES.includes(value as DatabaseRole);
+}
+
 export const ROLE_LABELS: Record<Role, string> = {
   administrator: "Administrator",
   principal: "Principal",

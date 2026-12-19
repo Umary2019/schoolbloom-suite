@@ -35,8 +35,8 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
-  console.error(error);
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
+  console.error(error instanceof Error ? error : new Error("An unexpected route error occurred"));
   const router = useRouter();
 
   return (
@@ -76,14 +76,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "SchoolBloom Suite" },
-      { name: "description", content: "School management platform for attendance, classes, scores, results, and school operations." },
+      {
+        name: "description",
+        content:
+          "School management platform for attendance, classes, scores, results, and school operations.",
+      },
       { name: "author", content: "SchoolBloom" },
       { property: "og:title", content: "SchoolBloom Suite" },
-      { property: "og:description", content: "Modern school system for attendance, academic records, and operations." },
+      {
+        property: "og:description",
+        content: "Modern school system for attendance, academic records, and operations.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "SchoolBloom Suite" },
-      { name: "twitter:description", content: "School management platform for attendance, scores, results, and operations." },
+      {
+        name: "twitter:description",
+        content: "School management platform for attendance, scores, results, and operations.",
+      },
     ],
     links: [
       {

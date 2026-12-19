@@ -104,7 +104,6 @@ export function SignInModal({ open, onOpenChange }: SignInModalProps) {
             Sign In
           </Button>
         </form>
-
       </DialogContent>
     </Dialog>
   );

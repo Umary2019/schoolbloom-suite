@@ -31,20 +31,25 @@ export function useLiveData<T>(
   const selectorRef = useRef(selector);
   selectorRef.current = selector;
 
-  const data = useMemo(() => {
-    if (!hydrated) return undefined;
+  const result = useMemo(() => {
+    if (!hydrated) return { data: undefined, error: null };
     try {
-      setError(null);
-      return selectorRef.current();
+      return { data: selectorRef.current() as T, error: null };
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong loading this data.");
-      return undefined;
+      return {
+        data: undefined,
+        error: e instanceof Error ? e.message : "Something went wrong loading this data.",
+      };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, version, nonce, ...deps]);
 
+  useEffect(() => {
+    setError(result.error);
+  }, [result.error]);
+
   const refresh = useCallback(() => setNonce((n) => n + 1), []);
-  return { data, loading: !hydrated, error, refresh };
+  return { data: result.data, loading: !hydrated, error, refresh };
 }
 
 /** Wraps a service mutation with pending state. */

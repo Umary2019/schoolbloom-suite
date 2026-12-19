@@ -15,12 +15,35 @@ function load(): Database {
   const seed = buildSeed();
   if (typeof window !== "undefined") {
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-    } catch {
-      /* ignore */
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored) as Partial<Database>;
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          parsed.school &&
+          Array.isArray(parsed.students)
+        ) {
+          return { ...seed, ...parsed } as Database;
+        }
+      }
+    } catch (err) {
+      console.warn("Failed to restore local application state:", err);
     }
   }
+  persistWithoutRefresh(seed);
   return seed;
+}
+
+function persistWithoutRefresh(db: Database) {
+  cache = db;
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    } catch (err) {
+      console.warn("Failed to persist local application state:", err);
+    }
+  }
 }
 
 export function getDb(): Database {
@@ -30,6 +53,7 @@ export function getDb(): Database {
 
 function persist(db: Database) {
   cache = db;
+  persistWithoutRefresh(db);
   version += 1;
   listeners.forEach((l) => l());
 }

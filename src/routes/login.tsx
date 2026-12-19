@@ -92,7 +92,10 @@ function LoginPage() {
               "Results, report cards, and academic analytics",
               "Finance, admissions, and school communication",
             ].map((item) => (
-              <div key={item} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5">
+              <div
+                key={item}
+                className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"
+              >
                 <span className="grid size-6 place-items-center rounded-full bg-emerald-500/20 text-emerald-300">
                   <CheckCircle2 className="size-3.5" />
                 </span>
@@ -186,7 +189,6 @@ function LoginPage() {
               </form>
             </CardContent>
           </Card>
-
         </div>
       </div>
     </div>

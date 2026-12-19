@@ -25,7 +25,10 @@ test("Seed remains compatible with dependent student-based records", () => {
   const seed = buildSeed();
 
   assert.ok(seed.students.length >= 10, "seed must include enough students for dependent records");
-  assert.ok(seed.guardians.length >= 10, "seed must include enough guardians for dependent records");
+  assert.ok(
+    seed.guardians.length >= 10,
+    "seed must include enough guardians for dependent records",
+  );
   assert.ok(seed.students[9]?.id, "student index 9 must be defined");
   assert.ok(seed.guardians[9]?.id, "guardian index 9 must be defined");
   assert.ok(seed.medicalIncidents.length > 0, "seed must include care records");

@@ -3,14 +3,10 @@
  * - Direct real-time Supabase Auth with RLS-backed profile & membership resolution
  * - Multi-tenant school context and role resolution
  */
-import { createServerFn } from "@tanstack/react-start";
+import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { delay, getDb } from "@/lib/db";
-import {
-  getSupabaseAdminClient,
-  isSupabaseConfigured,
-  supabase,
-} from "@/lib/supabase/client";
-import type { Role, User } from "@/types";
+import { getSupabaseAdminClient, isSupabaseConfigured, supabase } from "@/lib/supabase/client";
+import { isDatabaseRole, type DatabaseRole, type Role, type User } from "@/types";
 
 export const SESSION_KEY = "giss-sms-session-v1";
 
@@ -46,7 +42,9 @@ interface StoredSession {
 }
 
 export function mapDbRoleToFrontendRole(dbRole: string | null | undefined): Role {
-  if (!dbRole) return "administrator";
+  if (!isDatabaseRole(dbRole)) {
+    throw new Error("This account has an invalid or unsupported database role.");
+  }
   const normalized = dbRole.toUpperCase().replace(/\s+/g, "_");
   switch (normalized) {
     case "SUPER_ADMIN":
@@ -74,7 +72,7 @@ export function mapDbRoleToFrontendRole(dbRole: string | null | undefined): Role
     case "STUDENT":
       return "student";
     default:
-      return "administrator";
+      throw new Error("This account has an invalid or unsupported database role.");
   }
 }
 
@@ -82,7 +80,7 @@ export function mapDbRoleToFrontendRole(dbRole: string | null | undefined): Role
 let cachedUser: User | null = null;
 let cachedSchool: ActiveSchoolContext | null = null;
 let cachedMembership: ActiveMembershipContext | null = null;
-let currentAuthMode: "supabase" = "supabase";
+let currentAuthMode = "supabase" as const;
 const signupCooldownMap = new Map<string, number>();
 
 type CreateUserAccountInput = {
@@ -95,9 +93,52 @@ type CreateUserAccountInput = {
   schoolId?: string;
 };
 
+const serverAccessMiddleware = createMiddleware({ type: "function" })
+  .client(async ({ next }) => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    return next({
+      sendContext: {
+        accessToken: session?.access_token ?? null,
+      },
+    });
+  })
+  .server(async ({ next, context }) => {
+    return next({
+      context: {
+        accessToken: (context as { accessToken?: string | null }).accessToken ?? null,
+      },
+    });
+  });
+
+function roleForProvisioning(role: Role): DatabaseRole {
+  switch (role) {
+    case "administrator":
+      return "SCHOOL_ADMIN";
+    case "principal":
+      return "PRINCIPAL";
+    case "exam_officer":
+      return "EXAM_OFFICER";
+    case "teacher":
+      return "TEACHER";
+    case "form_master":
+      return "FORM_MASTER";
+    case "parent":
+      return "PARENT";
+    case "student":
+      return "STUDENT";
+    case "accountant":
+      return "ACCOUNTANT";
+    case "librarian":
+      return "LIBRARIAN";
+  }
+}
+
 export const createUserAccountServer = createServerFn({ method: "POST" })
+  .middleware([serverAccessMiddleware])
   .validator((input: CreateUserAccountInput) => input)
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const name = data.name.trim();
     const email = data.email.trim().toLowerCase();
     const password = data.password.trim();
@@ -105,6 +146,9 @@ export const createUserAccountServer = createServerFn({ method: "POST" })
 
     if (!name) throw new Error("User name is required.");
     if (!email) throw new Error("Email address is required.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new Error("Enter a valid email address.");
+    }
     if (!password) throw new Error("Password is required.");
     if (password.length < 8) throw new Error("Password must be at least 8 characters long.");
 
@@ -115,34 +159,94 @@ export const createUserAccountServer = createServerFn({ method: "POST" })
       );
     }
 
+    const accessToken = (context as { accessToken?: string | null }).accessToken;
+    if (!accessToken) {
+      throw new Error("Authentication required.");
+    }
+
+    const { data: caller, error: callerError } = await adminClient.auth.getUser(accessToken);
+    if (callerError || !caller.user) {
+      throw new Error("Your session is invalid or has expired. Sign in again.");
+    }
+
+    const { data: membership, error: membershipError } = await adminClient
+      .from("school_memberships")
+      .select("school_id, role, status")
+      .eq("user_id", caller.user.id)
+      .eq("status", "ACTIVE")
+      .limit(1)
+      .maybeSingle();
+
+    if (membershipError) {
+      throw new Error("Unable to verify your school membership.");
+    }
+    if (!membership || !isDatabaseRole(membership.role)) {
+      throw new Error("You do not have permission to create school users.");
+    }
+
+    const callerRole = membership.role;
+    if (!["SUPER_ADMIN", "SCHOOL_ADMIN", "PRINCIPAL"].includes(callerRole)) {
+      throw new Error("You do not have permission to create school users.");
+    }
+
+    const targetRole = roleForProvisioning(data.role);
+    if (
+      targetRole === "SUPER_ADMIN" ||
+      ((targetRole === "SCHOOL_ADMIN" || targetRole === "PRINCIPAL") &&
+        callerRole !== "SUPER_ADMIN")
+    ) {
+      throw new Error("You are not authorized to assign this role.");
+    }
+
     const { data: created, error } = await adminClient.auth.admin.createUser({
       email,
       password,
       email_confirm: true,
       user_metadata: {
         full_name: name,
-        role: data.role.toUpperCase(),
+        role: targetRole,
         phone: data.phone?.trim() || "",
         service_number: serviceNumber || "",
-        school_id: data.schoolId ?? undefined,
+        school_id: membership.school_id,
       },
     });
 
     if (error) {
       const message = String(error.message || "").toLowerCase();
-      if (error.status === 429 || message.includes("rate limit") || message.includes("email rate limit")) {
+      if (
+        error.status === 429 ||
+        message.includes("rate limit") ||
+        message.includes("email rate limit")
+      ) {
         throw new Error(
           "Supabase is temporarily rate-limiting new signups. Please wait a few minutes and try again.",
         );
       }
       if (message.includes("already registered") || message.includes("already exists")) {
-        throw new Error("A user account with this email already exists. Please use a different email.");
+        throw new Error(
+          "A user account with this email already exists. Please use a different email.",
+        );
       }
       throw new Error(error.message || "Unable to create user account.");
     }
 
     if (!created.user) {
       throw new Error("The account was not created successfully.");
+    }
+
+    const { data: provisionedMembership, error: provisionedMembershipError } = await adminClient
+      .from("school_memberships")
+      .select("id")
+      .eq("user_id", created.user.id)
+      .eq("school_id", membership.school_id)
+      .eq("status", "ACTIVE")
+      .maybeSingle();
+
+    if (provisionedMembershipError || !provisionedMembership) {
+      await adminClient.auth.admin.deleteUser(created.user.id).catch(() => undefined);
+      throw new Error(
+        "The account was created but its school membership could not be verified. The account was removed.",
+      );
     }
 
     return {
@@ -402,7 +506,7 @@ if (typeof window !== "undefined" && isSupabaseConfigured()) {
           cachedSchool = school;
           cachedMembership = membership;
           saveSessionCache(user, school, membership, "supabase");
-          await triggerSyncCoreData(school.id);
+          void triggerSyncCoreData(school.id);
           notifyListeners(user, school, membership);
         } catch {
           // If refresh fails due to temporary connection error, keep cache
@@ -442,13 +546,6 @@ export const authService = {
 
     if (!isSupabaseConfigured()) {
       throw new Error("Supabase cloud backend is not configured.");
-    }
-
-    const existingLocalUser = getDb().users.find(
-      (user) => user.email.toLowerCase() === email,
-    );
-    if (existingLocalUser) {
-      throw new Error("A user account with this email already exists. Please use a different email.");
     }
 
     const now = Date.now();
@@ -517,7 +614,7 @@ export const authService = {
         cachedMembership = membership;
         currentAuthMode = "supabase";
         saveSessionCache(user, school, membership, "supabase");
-        await triggerSyncCoreData(school.id);
+        void triggerSyncCoreData(school.id);
         notifyListeners(user, school, membership);
         return user;
       }
@@ -586,11 +683,18 @@ export const authService = {
             cachedMembership = membership;
             currentAuthMode = "supabase";
             saveSessionCache(user, school, membership, "supabase");
-            await triggerSyncCoreData(school.id);
+            void triggerSyncCoreData(school.id);
             notifyListeners(user, school, membership);
             return user;
           } catch (profileErr) {
             console.warn("Failed to load authenticated profile:", profileErr);
+            const cached = getSessionCache();
+            if (cached?.user && cached.school && cached.membership) {
+              cachedUser = cached.user;
+              cachedSchool = cached.school;
+              cachedMembership = cached.membership;
+              return cached.user;
+            }
             await supabase.auth.signOut().catch(() => {});
             clearSessionCache();
             return null;

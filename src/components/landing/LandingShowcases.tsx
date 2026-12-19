@@ -46,21 +46,21 @@ export function LandingShowcases() {
             <TabsList className="grid grid-cols-3 h-12 w-full max-w-xl p-1 bg-background/80 border shadow-sm">
               <TabsTrigger
                 value="attendance"
-                className="gap-2 text-xs sm:text-sm data-[state=active]:bg-emerald-600 data-[state=active]:text-white"
+                className="gap-2 text-xs sm:text-sm data-[state=active]:bg-[#07162f] data-[state=active]:text-amber-300"
               >
                 <CalendarCheck className="size-4" />
                 Attendance
               </TabsTrigger>
               <TabsTrigger
                 value="assessment"
-                className="gap-2 text-xs sm:text-sm data-[state=active]:bg-emerald-600 data-[state=active]:text-white"
+                className="gap-2 text-xs sm:text-sm data-[state=active]:bg-[#07162f] data-[state=active]:text-amber-300"
               >
                 <Award className="size-4" />
                 Assessments & Results
               </TabsTrigger>
               <TabsTrigger
                 value="portal"
-                className="gap-2 text-xs sm:text-sm data-[state=active]:bg-emerald-600 data-[state=active]:text-white"
+                className="gap-2 text-xs sm:text-sm data-[state=active]:bg-[#07162f] data-[state=active]:text-amber-300"
               >
                 <Smartphone className="size-4" />
                 Parent & Student Portal

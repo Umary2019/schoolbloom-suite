@@ -258,7 +258,11 @@ export function navForRole(role: Role, flags?: ModuleFlags): NavGroup[] {
 
 export function canAccess(role: Role | undefined, path: string, flags?: ModuleFlags): boolean {
   if (!role) return false;
-  const item = NAV_GROUPS.flatMap((g) => g.items).find((i) => i.to === path);
+  const item = NAV_GROUPS.flatMap((g) => g.items).find((i) => {
+    if (i.to === path) return true;
+    if (path.startsWith(`${i.to}/`)) return true;
+    return false;
+  });
   if (!item) return true;
   if (!item.roles.includes(role)) return false;
   if (flags && item.flag && flags[item.flag] === false && role !== "administrator") {

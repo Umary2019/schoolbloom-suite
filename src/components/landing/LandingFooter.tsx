@@ -3,24 +3,22 @@ import { Link } from "@tanstack/react-router";
 
 export function LandingFooter() {
   return (
-    <footer className="border-t border-border/50 bg-background/80 py-12 lg:py-16 text-xs text-muted-foreground">
+    <footer className="bg-[#07162f] py-12 lg:py-16 text-xs text-blue-100/70">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 lg:gap-12 pb-12 border-b border-border/50">
           {/* Brand Col */}
           <div className="col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white">
+              <span className="grid size-9 place-items-center rounded-xl border border-amber-300/30 bg-white/5 text-amber-300">
                 <GraduationCap className="size-5" />
               </span>
-              <span className="font-extrabold tracking-tight text-foreground text-lg">
-                SchoolBloom<span className="text-emerald-600">.</span>
-              </span>
+              <span className="font-semibold tracking-tight text-white text-lg">SchoolBloom</span>
             </div>
             <p className="max-w-sm text-xs text-muted-foreground leading-relaxed">
               Cloud-native School Management Suite engineered for African secondary schools,
               technical academies, and multi-campus institutions.
             </p>
-            <div className="flex items-center gap-2 text-[11px] text-emerald-600 dark:text-emerald-400">
+            <div className="flex items-center gap-2 text-[11px] text-amber-300">
               <ShieldCheck className="size-4" />
               <span>Multi-School Row-Level Security Enabled</span>
             </div>
@@ -28,7 +26,7 @@ export function LandingFooter() {
 
           {/* Academic Modules */}
           <div className="space-y-3">
-            <p className="font-semibold text-foreground text-xs uppercase tracking-wider">
+            <p className="font-semibold text-white text-xs uppercase tracking-wider">
               Academic Core
             </p>
             <ul className="space-y-2">
@@ -52,7 +50,7 @@ export function LandingFooter() {
 
           {/* Portals */}
           <div className="space-y-3">
-            <p className="font-semibold text-foreground text-xs uppercase tracking-wider">
+            <p className="font-semibold text-white text-xs uppercase tracking-wider">
               Portals & Roles
             </p>
             <ul className="space-y-2">
@@ -78,7 +76,7 @@ export function LandingFooter() {
 
           {/* Operations & Administration */}
           <div className="space-y-3">
-            <p className="font-semibold text-foreground text-xs uppercase tracking-wider">
+            <p className="font-semibold text-white text-xs uppercase tracking-wider">
               Campus Operations
             </p>
             <ul className="space-y-2">

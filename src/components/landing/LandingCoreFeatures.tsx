@@ -84,7 +84,7 @@ export function LandingCoreFeatures() {
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
           <Badge
             variant="outline"
-            className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 uppercase tracking-widest text-[11px] font-semibold"
+            className="border-amber-400/50 text-[#9a6b12] uppercase tracking-widest text-[11px] font-semibold"
           >
             System Capabilities
           </Badge>
@@ -103,11 +103,11 @@ export function LandingCoreFeatures() {
             return (
               <div
                 key={f.title}
-                className="group relative rounded-2xl border border-border/70 bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/5 flex flex-col justify-between"
+                className="group relative rounded-2xl border border-slate-200/80 bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/70 hover:shadow-[0_18px_45px_rgba(15,23,42,.09)] flex flex-col justify-between"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className="grid size-11 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
+                    <span className="grid size-11 place-items-center rounded-xl bg-[#07162f] text-amber-300 transition-colors group-hover:bg-amber-300 group-hover:text-[#07162f]">
                       <Icon className="size-5" />
                     </span>
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground bg-muted/60 px-2 py-0.5 rounded-full">
@@ -122,7 +122,7 @@ export function LandingCoreFeatures() {
                 </div>
 
                 <div className="pt-4 mt-4 border-t border-border/40">
-                  <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400 group-hover:underline">
+                  <span className="text-[11px] font-medium text-[#9a6b12] group-hover:underline">
                     Explore feature &rarr;
                   </span>
                 </div>

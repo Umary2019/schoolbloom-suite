@@ -7,15 +7,13 @@ interface LandingCTAProps {
 
 export function LandingCTA({ onSignIn }: LandingCTAProps) {
   return (
-    <section className="py-20 lg:py-24 bg-gradient-to-br from-emerald-900 via-teal-900 to-emerald-950 text-white relative overflow-hidden">
+    <section className="py-16 lg:py-20 bg-[#07162f] text-white relative overflow-hidden">
       {/* Decorative background glow */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-emerald-500/20 blur-3xl rounded-full pointer-events-none"
-        aria-hidden="true"
-      />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(216,165,45,.18),transparent_30%),radial-gradient(circle_at_85%_80%,rgba(46,111,186,.22),transparent_32%)]" />
+      <div className="absolute inset-x-0 bottom-0 h-10 bg-[linear-gradient(165deg,transparent_48%,#d8a52d_49%,#d8a52d_51%,transparent_52%)] opacity-80" />
 
       <div className="container mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 relative text-center space-y-8">
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-1.5 text-xs font-semibold text-emerald-200">
+        <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-4 py-1.5 text-xs font-semibold text-amber-200">
           <Sparkles className="size-3.5" />
           <span>Transforming Academic Administration Across Africa</span>
         </div>
@@ -33,7 +31,7 @@ export function LandingCTA({ onSignIn }: LandingCTAProps) {
           <Button
             size="lg"
             onClick={onSignIn}
-            className="w-full sm:w-auto h-12 px-8 text-base bg-white text-emerald-900 hover:bg-emerald-50 font-bold shadow-lg transition-transform hover:scale-[1.02]"
+            className="w-full sm:w-auto h-12 px-8 text-base rounded-full bg-amber-300 text-[#17233a] hover:bg-amber-200 font-bold shadow-lg"
           >
             Open the Portal
             <ArrowRight className="ml-2 size-4 text-emerald-900" />
@@ -42,7 +40,7 @@ export function LandingCTA({ onSignIn }: LandingCTAProps) {
             size="lg"
             variant="outline"
             onClick={onSignIn}
-            className="w-full sm:w-auto h-12 px-8 text-base font-semibold border-emerald-400/40 text-white hover:bg-emerald-800/50"
+            className="w-full sm:w-auto h-12 px-8 text-base rounded-full font-semibold border-white/30 bg-white/10 text-white hover:bg-white/20"
           >
             Sign In
           </Button>
